@@ -105,6 +105,7 @@ typedef struct _multitouch                // defines our object's internal varia
     t_object         p_ob;                // object header - ALL max external MUST begin with this...
     void             *out_list;            // outlet for finger data
     void            *out_bang;            // bang out for start of frame
+    void            *out_info;            // device list for a umenu (getdevices)
     void            *evt_qelem;            // qelem to trigger output of finger events
     MTDeviceRef     dev;                // reference to the multitouch device
     FingerQueue        *evts;                // queue of finger frames we still have to report
@@ -611,6 +612,60 @@ static t_max_err multitouch_block_set(t_multitouch *x, void *attr, long ac, t_at
     return MAX_ERR_NONE;
 }
 
+static t_symbol* device_name(MTDeviceRef dev)
+{
+    char buf[256] = "unknown device";
+    io_service_t svc = MTDeviceGetService(dev);
+    if (svc) {
+        CFTypeRef p = IORegistryEntrySearchCFProperty(svc, kIOServicePlane, CFSTR("Product"), kCFAllocatorDefault,
+                                                      kIORegistryIterateRecursively | kIORegistryIterateParents);
+        if (p) {
+            if (CFGetTypeID(p) == CFStringGetTypeID()) CFStringGetCString((CFStringRef)p, buf, sizeof(buf), kCFStringEncodingUTF8);
+            CFRelease(p);
+        }
+    }
+    return gensym(buf);
+}
+
+// getdevices: "clear", "append off", then "append <name>" for each device, so a
+// umenu's item index is the number to send to the inlet (0 = off).
+static void multitouch_getdevices(t_multitouch *x)
+{
+    t_atom a;
+    outlet_anything(x->out_info, gensym("clear"), 0, NULL);
+    atom_setsym(&a, gensym("off"));
+    outlet_anything(x->out_info, gensym("append"), 1, &a);
+    CFArrayRef devlist = MTDeviceCreateList();
+    CFIndex cnt = CFArrayGetCount(devlist);
+    for (CFIndex i = 0; i < cnt; ++i) {
+        t_symbol* name = device_name((MTDeviceRef)CFArrayGetValueAtIndex(devlist, i));
+        atom_setsym(&a, name);
+        outlet_anything(x->out_info, gensym("append"), 1, &a);
+    }
+    CFRelease(devlist);
+}
+
+static void multitouch_in1(t_multitouch *x, long n);
+
+// device <name>: open the first device whose name contains <name> (case-insensitive)
+static void multitouch_device(t_multitouch *x, t_symbol *s, long argc, t_atom *argv)
+{
+    if (argc < 1) return;
+    char want[256] = "";
+    for (long i = 0; i < argc; ++i) {          // a name typed with spaces arrives as several atoms
+        if (i) strncat(want, " ", sizeof(want) - strlen(want) - 1);
+        strncat(want, atom_getsym(argv + i)->s_name, sizeof(want) - strlen(want) - 1);
+    }
+    CFArrayRef devlist = MTDeviceCreateList();
+    CFIndex cnt = CFArrayGetCount(devlist);
+    long found = 0;
+    for (CFIndex i = 0; i < cnt && !found; ++i)
+        if (strcasestr(device_name((MTDeviceRef)CFArrayGetValueAtIndex(devlist, i))->s_name, want)) found = i + 1;
+    CFRelease(devlist);
+    if (found) multitouch_in1(x, found);
+    else object_error((t_object*)x, "no multitouch device named \"%s\"", want);
+}
+
 static void multitouch_blockinfo(t_multitouch *x)
 {
     for (int i = 0; i < MAX_BLOCKED; ++i)
@@ -634,7 +689,8 @@ static void multitouch_int(t_multitouch *x, long n) {
         if (cnt >= 1) {
             --n;
             if (n >= cnt) { n = cnt - 1; }
-            post( "fingerpinger: opened multitouch device id %d\n", n);
+            post( "fingerpinger: opened multitouch device %d (%s)\n", n + 1,
+                  device_name((MTDeviceRef)CFArrayGetValueAtIndex(devlist, n))->s_name);
             multitouch_open_device(x, (MTDeviceRef)CFArrayGetValueAtIndex(devlist,n));
         }
         CFRelease(devlist);
@@ -664,6 +720,8 @@ int C74_EXPORT main(void){
     class_addmethod(c, (method)multitouch_in1,            "int",        A_LONG, 0);
 
     class_addmethod(c, (method)multitouch_blockinfo,      "blockinfo",  0);
+    class_addmethod(c, (method)multitouch_getdevices,     "getdevices", 0);
+    class_addmethod(c, (method)multitouch_device,         "device",     A_GIMME, 0);
     CLASS_ATTR_LONG(c, "block", 0, t_multitouch, block);
     CLASS_ATTR_LABEL(c, "block", 0, "Block this trackpad for the system while touching");
     CLASS_ATTR_ACCESSORS(c, "block", NULL, multitouch_block_set);
@@ -685,6 +743,7 @@ void *multitouch_new(t_symbol *s, long argc, t_atom *argv)
     
     x = (t_multitouch *)object_alloc(s_multitouch_class);
 
+    x->out_info = outlet_new(x, NULL);    // created first: rightmost outlet
     x->out_bang = listout(x);
     x->out_list = bangout(x);
     x->dev = NULL;

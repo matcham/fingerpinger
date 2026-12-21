@@ -10,6 +10,10 @@ Notes:
  - Mac OSX only   
  - Uses Apple's private MultitouchSupport framework (undocumented, reverse-engineered)
 
+## Choosing the device
+
+`getdevices` sends `clear`, `append off`, then `append <device name>` for each multitouch device out of the right outlet: connect it to a umenu, and the umenu's item index is the number to send to fingerpinger (0 = off). `device <name>` opens the first device whose name contains `<name>`, which survives a change in device order.
+
 ## Blocking the cursor
 
 `block 1` (or `@block 1`) keeps the selected trackpad from driving the system pointer while your fingers touch it: no cursor motion, clicks, scrolling or gestures. Other trackpads and mice keep working. Max must be allowed in System Settings > Privacy & Security > Accessibility (restart Max after allowing it).

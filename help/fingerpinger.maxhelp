@@ -3507,10 +3507,11 @@
      "id": "obj-1",
      "maxclass": "newobj",
      "numinlets": 1,
-     "numoutlets": 2,
+     "numoutlets": 3,
      "outlettype": [
-      "bang",
-      "list"
+      "",
+      "",
+      ""
      ],
      "patching_rect": [
       28.0,
@@ -3569,6 +3570,80 @@
       138.0,
       225.0,
       60.0
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-210",
+     "maxclass": "newobj",
+     "text": "loadbang",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      "bang"
+     ],
+     "patching_rect": [
+      120.0,
+      208.0,
+      58.0,
+      22.0
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-211",
+     "maxclass": "message",
+     "text": "getdevices",
+     "numinlets": 2,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120.0,
+      236.0,
+      68.0,
+      22.0
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-212",
+     "maxclass": "umenu",
+     "numinlets": 1,
+     "numoutlets": 3,
+     "outlettype": [
+      "int",
+      "",
+      ""
+     ],
+     "parameter_enable": 0,
+     "items": [
+      "off"
+     ],
+     "patching_rect": [
+      196.0,
+      236.0,
+      190.0,
+      22.0
+     ]
+    }
+   },
+   {
+    "box": {
+     "id": "obj-213",
+     "maxclass": "comment",
+     "text": "getdevices fills a umenu from the right outlet (item 0 = off). Also: device <name>",
+     "numinlets": 1,
+     "numoutlets": 0,
+     "patching_rect": [
+      392.0,
+      230.0,
+      170.0,
+      33.0
      ]
     }
    }
@@ -4455,6 +4530,54 @@
      ],
      "destination": [
       "obj-1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-210",
+      0
+     ],
+     "destination": [
+      "obj-211",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-211",
+      0
+     ],
+     "destination": [
+      "obj-1",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-1",
+      2
+     ],
+     "destination": [
+      "obj-212",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-212",
+      0
+     ],
+     "destination": [
+      "obj-3",
       0
      ]
     }
