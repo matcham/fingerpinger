@@ -29,6 +29,7 @@ target_link_libraries(${PROJECT_NAME}
     "-F/System/Library/PrivateFrameworks"
     "-framework MultitouchSupport"
     "-framework CoreFoundation"
+    "-framework IOKit"
     "-framework ApplicationServices"
 )
 
