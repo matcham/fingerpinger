@@ -165,6 +165,7 @@ static const double        BLOCK_LINGER = 0.35;    // seconds after lift-off sti
 static CFMachPortRef   s_tap = NULL;
 static CFRunLoopRef    s_tap_runloop = NULL;
 static std::thread*    s_tap_thread = NULL;
+static bool            s_tap_hid = false;
 
 // Per-device blocking. Every CGEvent carries, in the undocumented field 87,
 // the registry ID of the service that produced it. For a trackpad that is the
@@ -235,6 +236,7 @@ static bool is_move(CGEventType type)
 // from every pointing device. So while the blocked trackpad is touched we
 // detach the cursor and move it ourselves with the deltas of the other devices.
 static std::atomic<bool> s_frozen(false);
+static std::atomic<int>  s_block_mode(1);   // 1: drop at the HID tap only, 2: also detach the cursor (old method)
 static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);
 
 static void cursor_freeze()
@@ -287,7 +289,7 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
         blocked = touch_active() ? 1 : 0;
     }
     if (blocked) {
-        if (is_move(type) && !s_frozen) cursor_freeze();
+        if (s_block_mode.load() == 2 && is_move(type) && !s_frozen) cursor_freeze();
         return NULL;
     }
     if (s_frozen) {
@@ -325,8 +327,16 @@ static CGEventMask tap_mask()
 static bool tap_start()
 {
     if (s_tap) return true;
-    s_tap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
+    // At the HID tap, events have not reached the WindowServer yet, so dropping
+    // a mouseMoved there should keep the cursor still. Fall back on the session tap.
+    s_tap_hid = true;
+    s_tap = CGEventTapCreate(kCGHIDEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
                              tap_mask(), tap_callback, NULL);
+    if (!s_tap) {
+        s_tap_hid = false;
+        s_tap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
+                                 tap_mask(), tap_callback, NULL);
+    }
     if (!s_tap) return false;
     // no 0.25 s input freeze after CGWarpMouseCursorPosition
     CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
@@ -380,7 +390,7 @@ static int callback(MTDeviceRef device, Finger *data, int nFingers, double times
         s_fingers_down = nFingers;
         if (nFingers > 0) {
             s_last_touch = CFAbsoluteTimeGetCurrent();
-            cursor_freeze();
+            if (s_block_mode.load() == 2) cursor_freeze();
         }
     }
 
@@ -566,7 +576,8 @@ static void multitouch_update_block(t_multitouch *x)
         }
         x->blocked_dev = x->dev;
         uint64_t sender = sender_id_for_device(x->dev);
-        object_post((t_object*)x, "block: device sender 0x%llx", (unsigned long long)sender);
+        object_post((t_object*)x, "block %ld: device sender 0x%llx, %s tap", x->block, (unsigned long long)sender,
+                    s_tap_hid ? "HID" : "session");
         if (!sender) object_warn((t_object*)x, "block: sender of this device not found, blocking all pointing devices while touching");
         for (int i = 0; i < MAX_BLOCKED; ++i) {
             MTDeviceRef expected = NULL;
@@ -586,7 +597,11 @@ static void multitouch_update_block(t_multitouch *x)
 
 static t_max_err multitouch_block_set(t_multitouch *x, void *attr, long ac, t_atom *av)
 {
-    if (ac && av) x->block = atom_getlong(av) != 0;
+    if (ac && av) {
+        long v = atom_getlong(av);
+        x->block = v < 0 ? 0 : (v > 2 ? 2 : v);
+        if (x->block) s_block_mode = (int)x->block;
+    }
     multitouch_update_block(x);
     return MAX_ERR_NONE;
 }
@@ -645,7 +660,7 @@ int C74_EXPORT main(void){
 
     class_addmethod(c, (method)multitouch_blockinfo,      "blockinfo",  0);
     CLASS_ATTR_LONG(c, "block", 0, t_multitouch, block);
-    CLASS_ATTR_STYLE_LABEL(c, "block", 0, "onoff", "Block cursor and gestures while touching");
+    CLASS_ATTR_LABEL(c, "block", 0, "Block this trackpad for the system (1: HID tap, 2: freeze cursor)");
     CLASS_ATTR_ACCESSORS(c, "block", NULL, multitouch_block_set);
     class_register(CLASS_BOX, c);
     s_multitouch_class = c;
