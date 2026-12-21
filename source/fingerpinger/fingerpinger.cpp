@@ -164,6 +164,28 @@ static CFMachPortRef   s_tap = NULL;
 static CFRunLoopRef    s_tap_runloop = NULL;
 static std::thread*    s_tap_thread = NULL;
 
+// Dropping mouseMoved events is not enough: the WindowServer moves the cursor
+// before event taps see the event. So while touching we also detach the cursor
+// from the pointing devices and, as a fallback, warp it back to where it was.
+static std::atomic<bool>   s_frozen(false);
+static CGPoint             s_frozen_pos;
+static CFRunLoopTimerRef   s_unfreeze_timer = NULL;
+
+static void cursor_freeze()
+{
+    if (s_frozen.exchange(true)) return;
+    CGEventRef e = CGEventCreate(NULL);
+    s_frozen_pos = CGEventGetLocation(e);
+    CFRelease(e);
+    CGAssociateMouseAndMouseCursorPosition(false);
+}
+
+static void cursor_unfreeze()
+{
+    if (!s_frozen.exchange(false)) return;
+    CGAssociateMouseAndMouseCursorPosition(true);
+}
+
 static bool touch_active()
 {
     if (s_fingers_down.load() > 0) return true;
@@ -177,11 +199,24 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
         return event;
     }
     if (s_block_clients.load() <= 0) return event;
+    bool active = touch_active();
+    if (active && (type == kCGEventMouseMoved || type == kCGEventLeftMouseDragged
+                   || type == kCGEventRightMouseDragged || type == kCGEventOtherMouseDragged)) {
+        if (!s_frozen) cursor_freeze();
+        CGPoint p = CGEventGetLocation(event);
+        if (p.x != s_frozen_pos.x || p.y != s_frozen_pos.y) CGWarpMouseCursorPosition(s_frozen_pos);
+        return NULL;
+    }
     if (type == kCGEventScrollWheel) {
         // momentum scrolling continues after lift-off: drop it too
         if (CGEventGetIntegerValueField(event, kCGScrollWheelEventMomentumPhase) != 0) return NULL;
     }
-    return touch_active() ? NULL : event;
+    return active ? NULL : event;
+}
+
+static void unfreeze_timer_cb(CFRunLoopTimerRef, void*)
+{
+    if (s_frozen && (s_block_clients.load() <= 0 || !touch_active())) cursor_unfreeze();
 }
 
 static CGEventMask tap_mask()
@@ -206,6 +241,9 @@ static bool tap_start()
     s_tap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
                              tap_mask(), tap_callback, NULL);
     if (!s_tap) return false;
+    // no 0.25 s input freeze after CGWarpMouseCursorPosition
+    CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
+    if (src) { CGEventSourceSetLocalEventsSuppressionInterval(src, 0.); CFRelease(src); }
     std::atomic<bool> ready(false);
     s_tap_thread = new std::thread([&ready]() {
         s_tap_runloop = CFRunLoopGetCurrent();
@@ -213,8 +251,14 @@ static bool tap_start()
         CFRunLoopSourceRef src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, s_tap, 0);
         CFRunLoopAddSource(s_tap_runloop, src, kCFRunLoopCommonModes);
         CGEventTapEnable(s_tap, true);
+        s_unfreeze_timer = CFRunLoopTimerCreate(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + 0.05, 0.05,
+                                                0, 0, unfreeze_timer_cb, NULL);
+        CFRunLoopAddTimer(s_tap_runloop, s_unfreeze_timer, kCFRunLoopCommonModes);
         ready = true;
         CFRunLoopRun();
+        CFRunLoopTimerInvalidate(s_unfreeze_timer);
+        CFRelease(s_unfreeze_timer); s_unfreeze_timer = NULL;
+        cursor_unfreeze();
         CFRunLoopRemoveSource(s_tap_runloop, src, kCFRunLoopCommonModes);
         CFRelease(src);
     });
@@ -241,7 +285,10 @@ static void tap_stop()
 static int callback(MTDeviceRef device, Finger *data, int nFingers, double timestamp, int frame) {
     // touch state for cursor blocking, updated before taking the lock
     s_fingers_down = nFingers;
-    if (nFingers > 0) s_last_touch = CFAbsoluteTimeGetCurrent();
+    if (nFingers > 0) {
+        s_last_touch = CFAbsoluteTimeGetCurrent();
+        if (s_block_clients.load() > 0 && !s_frozen) cursor_freeze();
+    }
 
     // critical section 0 must be locked at any time we access 'instances' or a t_multitouch
     lock_critical lock;
