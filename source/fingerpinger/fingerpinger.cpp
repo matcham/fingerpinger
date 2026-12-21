@@ -237,7 +237,7 @@ static bool is_move(CGEventType type)
 // from every pointing device. So while the blocked trackpad is touched we
 // detach the cursor and move it ourselves with the deltas of the other devices.
 static std::atomic<bool> s_frozen(false);
-static CGPoint s_anchor, s_dprev;
+static CGPoint s_lastwarp;
 static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);
 
 static void cursor_freeze()
@@ -246,8 +246,7 @@ static void cursor_freeze()
     CGEventRef e = CGEventCreate(NULL);
     s_last_pos = CGEventGetLocation(e);
     CFRelease(e);
-    s_anchor = s_last_pos;
-    s_dprev = CGPointMake(0, 0);
+    s_lastwarp = CGPointMake(0, 0);
     CGAssociateMouseAndMouseCursorPosition(false);
 }
 
@@ -313,22 +312,19 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
     if (is_move(type)) note_move(event, s_frozen ? 1 : 0);
     if (s_frozen) {
         // cursor detached: move it for the devices that are not blocked.
-        // Measured: while detached, the delta of each event is NOT the motion
-        // since the previous event but the motion since an anchor (the cursor
-        // position when it was detached), so position = anchor + delta. The
-        // anchor resets (delta restarts near 0) when a warp leaves an axis
-        // unchanged, e.g. at a screen edge: we then re-anchor that axis on
-        // the current cursor position.
+        // Measured (two recordings): while detached, the delta of an event is
+        // its real motion PLUS the displacement of our previous warp. So the
+        // real motion is delta - last warp displacement.
         if (is_move(type)) {
-            double dx = CGEventGetDoubleValueField(event, kCGMouseEventDeltaX);
-            double dy = CGEventGetDoubleValueField(event, kCGMouseEventDeltaY);
-            if (fabs(s_dprev.x) >= 2 && (fabs(dx) < fabs(s_dprev.x) / 2 || dx * s_dprev.x < 0)) s_anchor.x = s_last_pos.x;
-            if (fabs(s_dprev.y) >= 2 && (fabs(dy) < fabs(s_dprev.y) / 2 || dy * s_dprev.y < 0)) s_anchor.y = s_last_pos.y;
-            s_dprev = CGPointMake(dx, dy);
-            CGPoint p = clamp_to_displays(CGPointMake(s_anchor.x + dx, s_anchor.y + dy), s_last_pos);
+            double dx = CGEventGetDoubleValueField(event, kCGMouseEventDeltaX) - s_lastwarp.x;
+            double dy = CGEventGetDoubleValueField(event, kCGMouseEventDeltaY) - s_lastwarp.y;
+            CGPoint p = clamp_to_displays(CGPointMake(s_last_pos.x + dx, s_last_pos.y + dy), s_last_pos);
+            s_lastwarp = CGPointMake(p.x - s_last_pos.x, p.y - s_last_pos.y);
             s_last_pos = p;
             CGWarpMouseCursorPosition(p);
             CGEventSetLocation(event, p);
+            CGEventSetDoubleValueField(event, kCGMouseEventDeltaX, dx);
+            CGEventSetDoubleValueField(event, kCGMouseEventDeltaY, dy);
         } else {
             CGEventSetLocation(event, s_last_pos);
         }
