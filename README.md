@@ -8,6 +8,13 @@ Code based on https://web.archive.org/web/20150303153449/http://www.steike.com/c
 Notes:    
  - Built and tested with Max 9
  - Mac OSX only   
+ - Uses Apple's private MultitouchSupport framework (undocumented, reverse-engineered)
+
+## Blocking the cursor
+
+`block 1` (or `@block 1`) keeps the selected trackpad from driving the system pointer while your fingers touch it: no cursor motion, clicks, scrolling or gestures. Other trackpads and mice keep working. Max must be allowed in System Settings > Privacy & Security > Accessibility (restart Max after allowing it).
+
+How it works: macOS moves the cursor before any event tap can drop the trackpad's motion, and no per-device setting can turn a trackpad's pointer off without Apple entitlements. So while the blocked trackpad is touched, the cursor is detached from all devices (`CGAssociateMouseAndMouseCursorPosition`) and fingerpinger moves it itself with the motion of the other devices. Clicks, scrolls and gestures are dropped by matching each event's (undocumented) sender ID with the blocked device. `blockinfo` prints debug information in the Max window.
 
 ![alt text](/media/image-fingerpinger-maxhelp.png "Image of .maxhelp")
 

@@ -150,12 +150,19 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev);
 
 
 // ==============================================================================
-// Cursor blocking: a CGEventTap that drops mouse, scroll and gesture events
-// while fingers are on a multitouch device opened by fingerpinger (and for a
-// short time after the last finger lifts, to catch tap-to-click and scroll
-// momentum). Needs Max to be allowed in System Settings > Privacy & Security >
-// Accessibility. The tap runs on its own thread so a busy Max main thread never
-// delays the system's mouse events.
+// @block: keep the selected trackpad from driving the system pointer.
+//
+// 1. A CGEventTap drops the clicks, scrolls and gestures whose sender is the
+//    blocked device (other trackpads and mice are not affected).
+// 2. Dropping its mouseMoved events does not stop the cursor (macOS moves it
+//    before any tap, even at the HID tap), and no per-device setting can turn
+//    its pointer off without Apple entitlements. So while the blocked trackpad
+//    is touched (and BLOCK_LINGER after) the cursor is detached from all
+//    devices with CGAssociateMouseAndMouseCursorPosition(false), and the tap
+//    moves it itself with the motion of the other devices.
+//
+// Needs Max in System Settings > Privacy & Security > Accessibility. The tap
+// runs on its own thread so a busy Max main thread never delays mouse events.
 // ------------------------------------------------------------------------------
 
 static std::atomic<int>    s_fingers_down(0);      // fingers in the latest frame of a blocked device
@@ -178,10 +185,7 @@ static const int           MAX_BLOCKED = 8;
 static std::atomic<uint64_t>    s_blocked_senders[MAX_BLOCKED];   // 0 = free slot
 static std::atomic<MTDeviceRef> s_blocked_devs[MAX_BLOCKED];
 
-// Dropping mouseMoved events is not enough: the WindowServer moves the cursor
-// before event taps see the event. So we warp it back to the last position
-// set by a device that is not blocked.
-static CGPoint s_last_pos;
+static CGPoint s_last_pos;    // cursor position while detached
 
 extern "C" io_service_t MTDeviceGetService(MTDeviceRef);
 
@@ -232,11 +236,7 @@ static bool is_move(CGEventType type)
         || type == kCGEventRightMouseDragged || type == kCGEventOtherMouseDragged;
 }
 
-// Warping the cursor back from the tap is not enough either. What works is
-// CGAssociateMouseAndMouseCursorPosition(false), but it detaches the cursor
-// from every pointing device. So while the blocked trackpad is touched we
-// detach the cursor and move it ourselves with the deltas of the other devices.
-static std::atomic<bool> s_frozen(false);
+static std::atomic<bool> s_frozen(false);     // cursor detached
 static CGPoint s_lastwarp;
 static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);
 
@@ -273,21 +273,6 @@ static CGPoint clamp_to_displays(CGPoint p, CGPoint fallback)
     return fallback;
 }
 
-// diagnostics for block 2: moves of non-blocked devices, written by blockinfo
-struct MoveSample { double t, dx, dy, x, y; int frozen; };
-static const int    NSAMPLES = 4000;
-static MoveSample   s_samples[NSAMPLES];
-static std::atomic<int> s_nsamples(0);
-static void note_move(CGEventRef e, int frozen)
-{
-    int i = s_nsamples.load();
-    if (i >= NSAMPLES) return;
-    CGPoint p = CGEventGetLocation(e);
-    s_samples[i] = { CFAbsoluteTimeGetCurrent(), CGEventGetDoubleValueField(e, kCGMouseEventDeltaX),
-                     CGEventGetDoubleValueField(e, kCGMouseEventDeltaY), p.x, p.y, frozen };
-    s_nsamples = i + 1;
-}
-
 static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void* refcon)
 {
     if (type == kCGEventTapDisabledByTimeout || type == kCGEventTapDisabledByUserInput) {
@@ -309,12 +294,10 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
         if (is_move(type) && !s_frozen) cursor_freeze();
         return NULL;
     }
-    if (is_move(type)) note_move(event, s_frozen ? 1 : 0);
     if (s_frozen) {
         // cursor detached: move it for the devices that are not blocked.
-        // Measured (two recordings): while detached, the delta of an event is
-        // its real motion PLUS the displacement of our previous warp. So the
-        // real motion is delta - last warp displacement.
+        // Measured: while detached, the delta of an event is its real motion
+        // PLUS the displacement of our previous warp, so we subtract it.
         if (is_move(type)) {
             double dx = CGEventGetDoubleValueField(event, kCGMouseEventDeltaX) - s_lastwarp.x;
             double dy = CGEventGetDoubleValueField(event, kCGMouseEventDeltaY) - s_lastwarp.y;
@@ -351,8 +334,7 @@ static CGEventMask tap_mask()
 static bool tap_start()
 {
     if (s_tap) return true;
-    // At the HID tap, events have not reached the WindowServer yet, so dropping
-    // a mouseMoved there should keep the cursor still. Fall back on the session tap.
+    // HID tap first (the delta correction below was measured there), session tap otherwise.
     s_tap_hid = true;
     s_tap = CGEventTapCreate(kCGHIDEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
                              tap_mask(), tap_callback, NULL);
@@ -637,18 +619,6 @@ static void multitouch_blockinfo(t_multitouch *x)
     for (int i = 0; i < MAX_BLOCKED; ++i)
         if (uint64_t v = s_seen_senders[i].load())
             object_post((t_object*)x, "sender seen by the tap: 0x%llx", (unsigned long long)v);
-    {
-        int n = s_nsamples.load();
-        FILE* f = fopen("/tmp/fingerpinger_moves.txt", "w");
-        if (f) {
-            for (int i = 0; i < n; ++i)
-                fprintf(f, "%.4f %d %.3f %.3f %.1f %.1f\n", s_samples[i].t, s_samples[i].frozen,
-                        s_samples[i].dx, s_samples[i].dy, s_samples[i].x, s_samples[i].y);
-            fclose(f);
-            object_post((t_object*)x, "%d moves written to /tmp/fingerpinger_moves.txt", n);
-        }
-        s_nsamples = 0;
-    }
     object_post((t_object*)x, "moves: %ld blocked, %ld passed, %ld without sender",
                 s_moves_blocked.load(), s_moves_passed.load(), s_moves_nosender.load());
 }
