@@ -29,6 +29,7 @@
 #include <ext_critical.h>
 #include <ApplicationServices/ApplicationServices.h>
 #include <atomic>
+#include <math.h>
 #include <thread>
 #include <IOKit/IOKitLib.h>
 using namespace std;
@@ -236,6 +237,7 @@ static bool is_move(CGEventType type)
 // from every pointing device. So while the blocked trackpad is touched we
 // detach the cursor and move it ourselves with the deltas of the other devices.
 static std::atomic<bool> s_frozen(false);
+static CGPoint s_anchor, s_dprev;
 static std::atomic<int>  s_block_mode(1);   // 1: drop at the HID tap only, 2: also detach the cursor (old method)
 static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);
 
@@ -245,6 +247,8 @@ static void cursor_freeze()
     CGEventRef e = CGEventCreate(NULL);
     s_last_pos = CGEventGetLocation(e);
     CFRelease(e);
+    s_anchor = s_last_pos;
+    s_dprev = CGPointMake(0, 0);
     CGAssociateMouseAndMouseCursorPosition(false);
 }
 
@@ -271,6 +275,21 @@ static CGPoint clamp_to_displays(CGPoint p, CGPoint fallback)
     return fallback;
 }
 
+// diagnostics for block 2: moves of non-blocked devices, written by blockinfo
+struct MoveSample { double t, dx, dy, x, y; int frozen; };
+static const int    NSAMPLES = 4000;
+static MoveSample   s_samples[NSAMPLES];
+static std::atomic<int> s_nsamples(0);
+static void note_move(CGEventRef e, int frozen)
+{
+    int i = s_nsamples.load();
+    if (i >= NSAMPLES) return;
+    CGPoint p = CGEventGetLocation(e);
+    s_samples[i] = { CFAbsoluteTimeGetCurrent(), CGEventGetDoubleValueField(e, kCGMouseEventDeltaX),
+                     CGEventGetDoubleValueField(e, kCGMouseEventDeltaY), p.x, p.y, frozen };
+    s_nsamples = i + 1;
+}
+
 static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void* refcon)
 {
     if (type == kCGEventTapDisabledByTimeout || type == kCGEventTapDisabledByUserInput) {
@@ -292,12 +311,22 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
         if (s_block_mode.load() == 2 && is_move(type) && !s_frozen) cursor_freeze();
         return NULL;
     }
+    if (is_move(type)) note_move(event, s_frozen ? 1 : 0);
     if (s_frozen) {
-        // cursor detached: move it for the devices that are not blocked
+        // cursor detached: move it for the devices that are not blocked.
+        // Measured: while detached, the delta of each event is NOT the motion
+        // since the previous event but the motion since an anchor (the cursor
+        // position when it was detached), so position = anchor + delta. The
+        // anchor resets (delta restarts near 0) when a warp leaves an axis
+        // unchanged, e.g. at a screen edge: we then re-anchor that axis on
+        // the current cursor position.
         if (is_move(type)) {
             double dx = CGEventGetDoubleValueField(event, kCGMouseEventDeltaX);
             double dy = CGEventGetDoubleValueField(event, kCGMouseEventDeltaY);
-            CGPoint p = clamp_to_displays(CGPointMake(s_last_pos.x + dx, s_last_pos.y + dy), s_last_pos);
+            if (fabs(s_dprev.x) >= 2 && (fabs(dx) < fabs(s_dprev.x) / 2 || dx * s_dprev.x < 0)) s_anchor.x = s_last_pos.x;
+            if (fabs(s_dprev.y) >= 2 && (fabs(dy) < fabs(s_dprev.y) / 2 || dy * s_dprev.y < 0)) s_anchor.y = s_last_pos.y;
+            s_dprev = CGPointMake(dx, dy);
+            CGPoint p = clamp_to_displays(CGPointMake(s_anchor.x + dx, s_anchor.y + dy), s_last_pos);
             s_last_pos = p;
             CGWarpMouseCursorPosition(p);
             CGEventSetLocation(event, p);
@@ -614,6 +643,18 @@ static void multitouch_blockinfo(t_multitouch *x)
     for (int i = 0; i < MAX_BLOCKED; ++i)
         if (uint64_t v = s_seen_senders[i].load())
             object_post((t_object*)x, "sender seen by the tap: 0x%llx", (unsigned long long)v);
+    {
+        int n = s_nsamples.load();
+        FILE* f = fopen("/tmp/fingerpinger_moves.txt", "w");
+        if (f) {
+            for (int i = 0; i < n; ++i)
+                fprintf(f, "%.4f %d %.3f %.3f %.1f %.1f\n", s_samples[i].t, s_samples[i].frozen,
+                        s_samples[i].dx, s_samples[i].dy, s_samples[i].x, s_samples[i].y);
+            fclose(f);
+            object_post((t_object*)x, "%d moves written to /tmp/fingerpinger_moves.txt", n);
+        }
+        s_nsamples = 0;
+    }
     object_post((t_object*)x, "moves: %ld blocked, %ld passed, %ld without sender",
                 s_moves_blocked.load(), s_moves_passed.load(), s_moves_nosender.load());
 }
