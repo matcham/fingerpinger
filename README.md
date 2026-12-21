@@ -3,6 +3,7 @@
 a max external for tracking fingers on a macbook trackpad   
 Copyright (C) 2009 [ a n y m a ] Michael & Max Egger     
 Updated Copyright (C) 2026 Joe Steccato [ joe@joesteccato.com ]    
+Fork with cursor blocking, device menu, pressure and density (C) 2026 Mathieu Chamagne ([github.com/matcham/fingerpinger](https://github.com/matcham/fingerpinger))    
 Code based on https://web.archive.org/web/20150303153449/http://www.steike.com/code/multitouch/   
 
 Notes:    
@@ -30,9 +31,9 @@ How it works: the device is started in a MultitouchSupport mode (`MTDeviceStart(
 
 ## Installation (for Max Users)
 
-1. Download the latest [fingerpinger.zip release](https://github.com/jpsteccato/fingerpinger/releases).
+1. Download the latest [fingerpinger.zip release](https://github.com/matcham/fingerpinger/releases).
 2. Unzip it and move the `fingerpinger` folder into:
-    - macOS: `~/Documents/Max 8/Packages`
+    - macOS: `~/Documents/Max 9/Packages`
 3. Restart Max.
 
 ---
@@ -44,7 +45,7 @@ Clone the repository including submodules into:
 -   macOS: `~/Documents/Max 9/Packages`
 
 ```bash
-git clone --recurse-submodules https://github.com/jpsteccato/fingerpinger.git
+git clone --recurse-submodules https://github.com/matcham/fingerpinger.git
 cd fingerpinger
 ```
 
