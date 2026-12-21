@@ -167,9 +167,8 @@ static CFRunLoopRef    s_tap_runloop = NULL;
 static std::thread*    s_tap_thread = NULL;
 
 // Per-device blocking. Every CGEvent carries, in the undocumented field 87,
-// the registry ID of the IOHIDEventService that produced it. For a trackpad
-// that service is the AppleMultitouchTrackpadHIDEventDriver, parent of the
-// AppleMultitouchDevice that MultitouchSupport gives us. So we drop only the
+// the registry ID of the service that produced it. For a trackpad that is the
+// AppleMultitouchDevice that MultitouchSupport gives us (MTDeviceGetService). So we drop only the
 // events whose sender is one of the blocked devices; the other trackpads and
 // mice keep working.
 static const CGEventField  kSenderIDField = (CGEventField)87;
@@ -186,14 +185,12 @@ extern "C" io_service_t MTDeviceGetService(MTDeviceRef);
 
 static uint64_t sender_id_for_device(MTDeviceRef dev)
 {
+    // the sender is the AppleMultitouchDevice service itself (checked with
+    // blockinfo on a MacBook Pro + Magic Trackpad 1)
     io_service_t svc = MTDeviceGetService(dev);
     if (!svc) return 0;
-    io_registry_entry_t parent = 0;
     uint64_t id = 0;
-    if (IORegistryEntryGetParentEntry(svc, kIOServicePlane, &parent) == KERN_SUCCESS) {
-        IORegistryEntryGetRegistryEntryID(parent, &id);
-        IOObjectRelease(parent);
-    }
+    IORegistryEntryGetRegistryEntryID(svc, &id);
     return id;
 }
 
