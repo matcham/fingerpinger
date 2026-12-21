@@ -425,7 +425,7 @@ static int callback(MTDeviceRef device, Finger *data, int nFingers, double times
 }
 
 static void multitouch_output(t_multitouch *x) {
-    t_atom myList[12];
+    t_atom myList[14];
     
     // The while condition must be inside a critical section.
     lock_critical lock;
@@ -452,7 +452,9 @@ static void multitouch_output(t_multitouch *x) {
                  atom_setfloat(myList + 9 , f.identifier);
                  atom_setfloat(myList + 10, f.state);
                  atom_setfloat(myList + 11, f.size);
-                outlet_list(x->out_list, 0L, 12, myList);
+                 atom_setfloat(myList + 12, f.pressure);
+                 atom_setfloat(myList + 13, f.density);
+                outlet_list(x->out_list, 0L, 14, myList);
             }
             // Re-acquire critical section to protect manipulation of frame refcount,
             // event queue updating and 'while' condition.

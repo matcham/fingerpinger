@@ -10,6 +10,10 @@ Notes:
  - Mac OSX only   
  - Uses Apple's private MultitouchSupport framework (undocumented, reverse-engineered)
 
+## Output
+
+Left outlet, one list per finger: index, frame, angle, major axis, minor axis, x, y, x velocity, y velocity, identifier, state, size (total capacitance), pressure, density. `pressure` is only measured by Force Touch trackpads (about 10 for a light touch, up to about 1000 pressing very hard; it is shared between fingers by macOS from four corner sensors), 0 on others such as the first Magic Trackpad.
+
 ## Choosing the device
 
 `getdevices` sends `clear`, `append off`, then `append <device name>` for each multitouch device out of the right outlet: connect it to a umenu, and the umenu's item index is the number to send to fingerpinger (0 = off). `device <name>` opens the first device whose name contains `<name>`, which survives a change in device order.

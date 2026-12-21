@@ -11,17 +11,18 @@ extern "C" {
 typedef struct { float x,y; } mtPoint;
 typedef struct { mtPoint pos,vel; } mtReadout;
 
+// field names after OpenMultitouchSupport (github.com/Kyome22/OpenMultitouchSupport)
 typedef struct {
   int frame;
   double timestamp;
-  int identifier, state, foo3, foo4;
+  int identifier, state, fingerId, handId;
   mtReadout normalized;
-  float size;
-  int zero1;
+  float size;          // "total": total capacitance of the contact
+  float pressure;      // force, on Force Touch trackpads (was "int zero1")
   float angle, majorAxis, minorAxis; // ellipsoid
   mtReadout mm;
   int zero2[2];
-  float unk2;
+  float density;       // capacitance per area (was "unk2")
 } Finger;
 
 typedef void* MTDeviceRef;
