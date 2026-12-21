@@ -238,7 +238,6 @@ static bool is_move(CGEventType type)
 // detach the cursor and move it ourselves with the deltas of the other devices.
 static std::atomic<bool> s_frozen(false);
 static CGPoint s_anchor, s_dprev;
-static std::atomic<int>  s_block_mode(1);   // 1: drop at the HID tap only, 2: also detach the cursor (old method)
 static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);
 
 static void cursor_freeze()
@@ -308,7 +307,7 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
         blocked = touch_active() ? 1 : 0;
     }
     if (blocked) {
-        if (s_block_mode.load() == 2 && is_move(type) && !s_frozen) cursor_freeze();
+        if (is_move(type) && !s_frozen) cursor_freeze();
         return NULL;
     }
     if (is_move(type)) note_move(event, s_frozen ? 1 : 0);
@@ -419,7 +418,7 @@ static int callback(MTDeviceRef device, Finger *data, int nFingers, double times
         s_fingers_down = nFingers;
         if (nFingers > 0) {
             s_last_touch = CFAbsoluteTimeGetCurrent();
-            if (s_block_mode.load() == 2) cursor_freeze();
+            cursor_freeze();
         }
     }
 
@@ -628,8 +627,7 @@ static t_max_err multitouch_block_set(t_multitouch *x, void *attr, long ac, t_at
 {
     if (ac && av) {
         long v = atom_getlong(av);
-        x->block = v < 0 ? 0 : (v > 2 ? 2 : v);
-        if (x->block) s_block_mode = (int)x->block;
+        x->block = v != 0;
     }
     multitouch_update_block(x);
     return MAX_ERR_NONE;
@@ -701,7 +699,7 @@ int C74_EXPORT main(void){
 
     class_addmethod(c, (method)multitouch_blockinfo,      "blockinfo",  0);
     CLASS_ATTR_LONG(c, "block", 0, t_multitouch, block);
-    CLASS_ATTR_LABEL(c, "block", 0, "Block this trackpad for the system (1: HID tap, 2: freeze cursor)");
+    CLASS_ATTR_LABEL(c, "block", 0, "Block this trackpad for the system while touching");
     CLASS_ATTR_ACCESSORS(c, "block", NULL, multitouch_block_set);
     class_register(CLASS_BOX, c);
     s_multitouch_class = c;
