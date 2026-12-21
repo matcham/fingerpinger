@@ -153,18 +153,19 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev);
 // ==============================================================================
 // @block: keep the selected trackpad from driving the system pointer.
 //
-// 1. A CGEventTap drops the clicks, scrolls and gestures whose sender is the
-//    blocked device (other trackpads and mice are not affected).
-// 2. Dropping its mouseMoved events does not stop the cursor (macOS moves it
-//    before any tap, even at the HID tap), and no per-device setting can turn
-//    its pointer off without Apple entitlements. So while the blocked trackpad
-//    is touched (and BLOCK_LINGER after) the cursor is detached from all
-//    devices with CGAssociateMouseAndMouseCursorPosition(false), and the tap
-//    moves it itself with the motion of the other devices.
-//
-// Needs Max in System Settings > Privacy & Security > Accessibility. The tap
-// runs on its own thread so a busy Max main thread never delays mouse events.
+// 1. The device is started with MTDeviceStart(dev, MT_MODE_NO_POINTER): the
+//    trackpad then stops moving the cursor while its contacts still reach us.
+//    Found by accident: the original fingerpinger header declared
+//    MTDeviceStart without its "mode" argument, so a random value was passed
+//    and the cursor sometimes stopped. Restarting with mode 0 (or stopping the
+//    device) gives the pointer back.
+// 2. A CGEventTap drops the clicks, scrolls and gestures whose sender (event
+//    field 87, undocumented) is the blocked device, in case the mode lets
+//    some through. Needs Max in Accessibility; without it only 1. applies.
+//    The tap runs on its own thread so Max's main thread never delays events.
 // ------------------------------------------------------------------------------
+
+static const int MT_MODE_NO_POINTER = 0x40000000;   // found by testing each bit (macOS 27, MacBook Pro M2 + Magic Trackpad 1)
 
 static std::atomic<int>    s_fingers_down(0);      // fingers in the latest frame of a blocked device
 static std::atomic<double> s_last_touch(0.);       // CFAbsoluteTime of the last frame with fingers
@@ -186,7 +187,6 @@ static const int           MAX_BLOCKED = 8;
 static std::atomic<uint64_t>    s_blocked_senders[MAX_BLOCKED];   // 0 = free slot
 static std::atomic<MTDeviceRef> s_blocked_devs[MAX_BLOCKED];
 
-static CGPoint s_last_pos;    // cursor position while detached
 
 extern "C" io_service_t MTDeviceGetService(MTDeviceRef);
 
@@ -231,47 +231,12 @@ static bool touch_active()
     return (CFAbsoluteTimeGetCurrent() - s_last_touch.load()) < BLOCK_LINGER;
 }
 
+static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);   // for blockinfo
+
 static bool is_move(CGEventType type)
 {
     return type == kCGEventMouseMoved || type == kCGEventLeftMouseDragged
         || type == kCGEventRightMouseDragged || type == kCGEventOtherMouseDragged;
-}
-
-static std::atomic<bool> s_frozen(false);     // cursor detached
-static CGPoint s_lastwarp;
-static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);
-
-static void cursor_freeze()
-{
-    if (s_frozen.exchange(true)) return;
-    CGEventRef e = CGEventCreate(NULL);
-    s_last_pos = CGEventGetLocation(e);
-    CFRelease(e);
-    s_lastwarp = CGPointMake(0, 0);
-    CGAssociateMouseAndMouseCursorPosition(false);
-}
-
-static void cursor_unfreeze()
-{
-    if (!s_frozen.exchange(false)) return;
-    CGAssociateMouseAndMouseCursorPosition(true);
-}
-
-static void unfreeze_timer_cb(CFRunLoopTimerRef, void*)
-{
-    if (s_frozen && (s_block_clients.load() <= 0 || !touch_active())) cursor_unfreeze();
-}
-
-static CGPoint clamp_to_displays(CGPoint p, CGPoint fallback)
-{
-    uint32_t n = 0;
-    CGDirectDisplayID d;
-    if (CGGetDisplaysWithPoint(p, 1, &d, &n) == kCGErrorSuccess && n > 0) return p;
-    // off-screen: keep each axis that stays on a display
-    CGPoint px = CGPointMake(p.x, fallback.y), py = CGPointMake(fallback.x, p.y);
-    if (CGGetDisplaysWithPoint(px, 1, &d, &n) == kCGErrorSuccess && n > 0) return px;
-    if (CGGetDisplaysWithPoint(py, 1, &d, &n) == kCGErrorSuccess && n > 0) return py;
-    return fallback;
 }
 
 static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void* refcon)
@@ -291,28 +256,7 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
         // event without a sender: fall back on timing
         blocked = touch_active() ? 1 : 0;
     }
-    if (blocked) {
-        if (is_move(type) && !s_frozen) cursor_freeze();
-        return NULL;
-    }
-    if (s_frozen) {
-        // cursor detached: move it for the devices that are not blocked.
-        // Measured: while detached, the delta of an event is its real motion
-        // PLUS the displacement of our previous warp, so we subtract it.
-        if (is_move(type)) {
-            double dx = CGEventGetDoubleValueField(event, kCGMouseEventDeltaX) - s_lastwarp.x;
-            double dy = CGEventGetDoubleValueField(event, kCGMouseEventDeltaY) - s_lastwarp.y;
-            CGPoint p = clamp_to_displays(CGPointMake(s_last_pos.x + dx, s_last_pos.y + dy), s_last_pos);
-            s_lastwarp = CGPointMake(p.x - s_last_pos.x, p.y - s_last_pos.y);
-            s_last_pos = p;
-            CGWarpMouseCursorPosition(p);
-            CGEventSetLocation(event, p);
-            CGEventSetDoubleValueField(event, kCGMouseEventDeltaX, dx);
-            CGEventSetDoubleValueField(event, kCGMouseEventDeltaY, dy);
-        } else {
-            CGEventSetLocation(event, s_last_pos);
-        }
-    }
+    if (blocked) return NULL;
     return event;
 }
 
@@ -335,7 +279,7 @@ static CGEventMask tap_mask()
 static bool tap_start()
 {
     if (s_tap) return true;
-    // HID tap first (the delta correction below was measured there), session tap otherwise.
+    // HID tap first, session tap otherwise.
     s_tap_hid = true;
     s_tap = CGEventTapCreate(kCGHIDEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
                              tap_mask(), tap_callback, NULL);
@@ -345,14 +289,6 @@ static bool tap_start()
                                  tap_mask(), tap_callback, NULL);
     }
     if (!s_tap) return false;
-    // no 0.25 s input freeze after CGWarpMouseCursorPosition
-    CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
-    if (src) { CGEventSourceSetLocalEventsSuppressionInterval(src, 0.); CFRelease(src); }
-    {
-        CGEventRef e = CGEventCreate(NULL);
-        s_last_pos = CGEventGetLocation(e);
-        CFRelease(e);
-    }
     std::atomic<bool> ready(false);
     s_tap_thread = new std::thread([&ready]() {
         s_tap_runloop = CFRunLoopGetCurrent();
@@ -360,14 +296,8 @@ static bool tap_start()
         CFRunLoopSourceRef src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, s_tap, 0);
         CFRunLoopAddSource(s_tap_runloop, src, kCFRunLoopCommonModes);
         CGEventTapEnable(s_tap, true);
-        CFRunLoopTimerRef timer = CFRunLoopTimerCreate(kCFAllocatorDefault, CFAbsoluteTimeGetCurrent() + 0.05, 0.05,
-                                                       0, 0, unfreeze_timer_cb, NULL);
-        CFRunLoopAddTimer(s_tap_runloop, timer, kCFRunLoopCommonModes);
         ready = true;
         CFRunLoopRun();
-        CFRunLoopTimerInvalidate(timer);
-        CFRelease(timer);
-        cursor_unfreeze();
         CFRunLoopRemoveSource(s_tap_runloop, src, kCFRunLoopCommonModes);
         CFRelease(src);
     });
@@ -395,10 +325,7 @@ static int callback(MTDeviceRef device, Finger *data, int nFingers, double times
     // touch state for cursor blocking, updated before taking the lock
     if (device_blocked(device)) {
         s_fingers_down = nFingers;
-        if (nFingers > 0) {
-            s_last_touch = CFAbsoluteTimeGetCurrent();
-            cursor_freeze();
-        }
+        if (nFingers > 0) s_last_touch = CFAbsoluteTimeGetCurrent();
     }
 
     // critical section 0 must be locked at any time we access 'instances' or a t_multitouch
@@ -505,7 +432,7 @@ static void multitouch_open_device(t_multitouch* x, MTDeviceRef dev)
         {
             unlock_critical unlock;
             MTRegisterContactFrameCallback(dev, callback);
-            MTDeviceStart(dev);
+            MTDeviceStart(dev, 0);
         }
     }
     else {
@@ -570,6 +497,17 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev)
     }
 }
 
+// restart a device in another mode, if it is still open
+static void restart_device(MTDeviceRef dev, int mode)
+{
+    {
+        lock_critical lock;
+        if (!instances || instances->find(dev) == instances->end()) return;
+    }
+    MTDeviceStop(dev);
+    MTDeviceStart(dev, mode);
+}
+
 static void multitouch_update_block(t_multitouch *x)
 {
     bool want = x->block && x->dev;
@@ -579,21 +517,19 @@ static void multitouch_update_block(t_multitouch *x)
     }
     if (want == x->blocking) return;
     if (want) {
-        if (!tap_start()) {
-            object_error((t_object*)x, "cannot block the cursor: allow Max in System Settings > Privacy & Security > Accessibility, then restart Max");
-            return;
-        }
         x->blocked_dev = x->dev;
+        restart_device(x->dev, MT_MODE_NO_POINTER);
         uint64_t sender = sender_id_for_device(x->dev);
-        object_post((t_object*)x, "block %ld: device sender 0x%llx, %s tap", x->block, (unsigned long long)sender,
-                    s_tap_hid ? "HID" : "session");
-        if (!sender) object_warn((t_object*)x, "block: sender of this device not found, blocking all pointing devices while touching");
         for (int i = 0; i < MAX_BLOCKED; ++i) {
             MTDeviceRef expected = NULL;
             if (s_blocked_devs[i].compare_exchange_strong(expected, x->dev)) { s_blocked_senders[i] = sender; break; }
         }
         ++s_block_clients;
+        if (!tap_start())
+            object_warn((t_object*)x, "block: cursor blocked, but clicks, scrolls and gestures may still pass: allow Max in System Settings > Privacy & Security > Accessibility, then restart Max");
     } else {
+        // gives the pointer back if the device is still open (closing it does too)
+        restart_device(x->blocked_dev, 0);
         for (int i = 0; i < MAX_BLOCKED; ++i) {
             if (s_blocked_devs[i].load() == x->blocked_dev) { s_blocked_senders[i] = 0; s_blocked_devs[i] = NULL; break; }
         }

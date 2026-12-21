@@ -3572,7 +3572,7 @@
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
-     "text": "block 1: while you touch this trackpad, it no longer moves the cursor, clicks, scrolls or zooms. Other trackpads and mice keep working. Needs Max in Accessibility. Also as @block 1. blockinfo: debug info in the Max window.",
+     "text": "block 1: this trackpad no longer moves the cursor, clicks, scrolls or zooms. Other trackpads and mice keep working. Clicks/gestures need Max in Accessibility. Also as @block 1. blockinfo: debug info.",
      "patching_rect": [
       355.0,
       138.0,

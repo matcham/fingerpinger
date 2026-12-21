@@ -32,7 +32,7 @@ typedef int (*MTContactCallbackFunction)(MTDeviceRef,Finger*,int,double,int);
 MTDeviceRef MTDeviceCreateDefault();
 CFArrayRef MTDeviceCreateList();
 void MTRegisterContactFrameCallback(MTDeviceRef, MTContactCallbackFunction);
-void MTDeviceStart(MTDeviceRef);
+int MTDeviceStart(MTDeviceRef, int mode);   // the original header forgot "mode": a random value was passed
 void MTDeviceStop(MTDeviceRef);
 void MTDeviceRelease(MTDeviceRef);
 long MTDeviceGetFamilyID(MTDeviceRef);
