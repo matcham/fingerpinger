@@ -166,6 +166,7 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev);
 // ------------------------------------------------------------------------------
 
 static const int MT_MODE_NO_POINTER = 0x40000000;   // found by testing each bit (macOS 27, MacBook Pro M2 + Magic Trackpad 1)
+static std::map<MTDeviceRef, int>* s_dev_mode = NULL;   // mode each open device was started with (under crit)
 
 static std::atomic<int>    s_fingers_down(0);      // fingers in the latest frame of a blocked device
 static std::atomic<double> s_last_touch(0.);       // CFAbsoluteTime of the last frame with fingers
@@ -431,8 +432,13 @@ static void multitouch_open_device(t_multitouch* x, MTDeviceRef dev)
         // because another thread might modify 'instances' at any time!
         {
             unlock_critical unlock;
+            // start directly in the right mode: a stop/start right after the
+            // first start does not always take (block lost when switching devices)
+            int mode = x->block ? MT_MODE_NO_POINTER : 0;
+            if (!s_dev_mode) s_dev_mode = new std::map<MTDeviceRef, int>;
+            (*s_dev_mode)[dev] = mode;
             MTRegisterContactFrameCallback(dev, callback);
-            MTDeviceStart(dev, 0);
+            MTDeviceStart(dev, mode);
         }
     }
     else {
@@ -475,6 +481,7 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev)
                 // If this is the last instance still using this device, close
                 // the device and remove it completely from the instance map.
                 instances->erase(i);
+                if (s_dev_mode) s_dev_mode->erase(dev);
 
                 // Exit critical section during close to avoid potential deadlocks in callback;
                 // WARNING: we must assume that all iterators become invalid at this point,
@@ -503,6 +510,10 @@ static void restart_device(MTDeviceRef dev, int mode)
     {
         lock_critical lock;
         if (!instances || instances->find(dev) == instances->end()) return;
+        if (!s_dev_mode) s_dev_mode = new std::map<MTDeviceRef, int>;
+        std::map<MTDeviceRef, int>::iterator m = s_dev_mode->find(dev);
+        if (m != s_dev_mode->end() && m->second == mode) return;   // already in that mode
+        (*s_dev_mode)[dev] = mode;
     }
     MTDeviceStop(dev);
     MTDeviceStart(dev, mode);
