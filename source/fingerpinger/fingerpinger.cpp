@@ -27,6 +27,9 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include "MultitouchSupport.h"
 #include <ext_critical.h>
+#include <ApplicationServices/ApplicationServices.h>
+#include <atomic>
+#include <thread>
 using namespace std;
 
 // #define DEBUG_INSTANCE_MAP 1
@@ -103,6 +106,8 @@ typedef struct _multitouch                // defines our object's internal varia
     void            *evt_qelem;            // qelem to trigger output of finger events
     MTDeviceRef     dev;                // reference to the multitouch device
     FingerQueue        *evts;                // queue of finger frames we still have to report
+    long            block;                // @block: hide trackpad input from the system while touching
+    bool            blocking;             // this instance counts in s_block_clients
     
 } t_multitouch;
 
@@ -125,10 +130,12 @@ static InstanceMap* instances = NULL;
 
 extern "C" {int C74_EXPORT main(void);}
 
-static void *multitouch_new(t_symbol *s);
+static void *multitouch_new(t_symbol *s, long argc, t_atom *argv);
 static void multitouch_free(t_multitouch *x);
 static void multitouch_int(t_multitouch *x,long n);
 static void multitouch_output(t_multitouch *x);
+static void multitouch_update_block(t_multitouch *x);
+static t_max_err multitouch_block_set(t_multitouch *x, void *attr, long ac, t_atom *av);
 
 static void multitouch_open_device(t_multitouch* x, MTDeviceRef dev);
 static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev);
@@ -138,11 +145,104 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev);
 // ------------------------------------------------------------------------------
 
 
+
+// ==============================================================================
+// Cursor blocking: a CGEventTap that drops mouse, scroll and gesture events
+// while fingers are on a multitouch device opened by fingerpinger (and for a
+// short time after the last finger lifts, to catch tap-to-click and scroll
+// momentum). Needs Max to be allowed in System Settings > Privacy & Security >
+// Accessibility. The tap runs on its own thread so a busy Max main thread never
+// delays the system's mouse events.
+// ------------------------------------------------------------------------------
+
+static std::atomic<int>    s_fingers_down(0);      // fingers in the latest frame
+static std::atomic<double> s_last_touch(0.);       // CFAbsoluteTime of the last frame with fingers
+static std::atomic<int>    s_block_clients(0);     // instances with @block 1 and an open device
+static const double        BLOCK_LINGER = 0.35;    // seconds after lift-off still blocked
+
+static CFMachPortRef   s_tap = NULL;
+static CFRunLoopRef    s_tap_runloop = NULL;
+static std::thread*    s_tap_thread = NULL;
+
+static bool touch_active()
+{
+    if (s_fingers_down.load() > 0) return true;
+    return (CFAbsoluteTimeGetCurrent() - s_last_touch.load()) < BLOCK_LINGER;
+}
+
+static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void* refcon)
+{
+    if (type == kCGEventTapDisabledByTimeout || type == kCGEventTapDisabledByUserInput) {
+        if (s_tap) CGEventTapEnable(s_tap, true);
+        return event;
+    }
+    if (s_block_clients.load() <= 0) return event;
+    if (type == kCGEventScrollWheel) {
+        // momentum scrolling continues after lift-off: drop it too
+        if (CGEventGetIntegerValueField(event, kCGScrollWheelEventMomentumPhase) != 0) return NULL;
+    }
+    return touch_active() ? NULL : event;
+}
+
+static CGEventMask tap_mask()
+{
+    CGEventMask m = 0;
+    int types[] = {
+        kCGEventMouseMoved, kCGEventLeftMouseDown, kCGEventLeftMouseUp, kCGEventLeftMouseDragged,
+        kCGEventRightMouseDown, kCGEventRightMouseUp, kCGEventRightMouseDragged,
+        kCGEventOtherMouseDown, kCGEventOtherMouseUp, kCGEventOtherMouseDragged,
+        kCGEventScrollWheel,
+        18, 19, 20,        // NSEventTypeRotate, BeginGesture, EndGesture
+        29, 30, 31, 32,    // Gesture, Magnify, Swipe, SmartMagnify
+        34                 // Pressure (force touch)
+    };
+    for (int t : types) m |= CGEventMaskBit(t);
+    return m;
+}
+
+static bool tap_start()
+{
+    if (s_tap) return true;
+    s_tap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault,
+                             tap_mask(), tap_callback, NULL);
+    if (!s_tap) return false;
+    std::atomic<bool> ready(false);
+    s_tap_thread = new std::thread([&ready]() {
+        s_tap_runloop = CFRunLoopGetCurrent();
+        CFRetain(s_tap_runloop);
+        CFRunLoopSourceRef src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, s_tap, 0);
+        CFRunLoopAddSource(s_tap_runloop, src, kCFRunLoopCommonModes);
+        CGEventTapEnable(s_tap, true);
+        ready = true;
+        CFRunLoopRun();
+        CFRunLoopRemoveSource(s_tap_runloop, src, kCFRunLoopCommonModes);
+        CFRelease(src);
+    });
+    while (!ready) std::this_thread::yield();
+    return true;
+}
+
+static void tap_stop()
+{
+    if (!s_tap) return;
+    CGEventTapEnable(s_tap, false);
+    CFRunLoopStop(s_tap_runloop);
+    s_tap_thread->join();
+    delete s_tap_thread; s_tap_thread = NULL;
+    CFRelease(s_tap_runloop); s_tap_runloop = NULL;
+    CFMachPortInvalidate(s_tap);
+    CFRelease(s_tap); s_tap = NULL;
+}
+
 //--------------------------------------------------------------------------
 // - Callback
 //--------------------------------------------------------------------------
 
 static int callback(MTDeviceRef device, Finger *data, int nFingers, double timestamp, int frame) {
+    // touch state for cursor blocking, updated before taking the lock
+    s_fingers_down = nFingers;
+    if (nFingers > 0) s_last_touch = CFAbsoluteTimeGetCurrent();
+
     // critical section 0 must be locked at any time we access 'instances' or a t_multitouch
     lock_critical lock;
     if (instances == NULL) return 0;    // May happen if we are currently closing the last device
@@ -310,6 +410,29 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev)
     }
 }
 
+static void multitouch_update_block(t_multitouch *x)
+{
+    bool want = x->block && x->dev;
+    if (want == x->blocking) return;
+    if (want) {
+        if (!tap_start()) {
+            object_error((t_object*)x, "cannot block the cursor: allow Max in System Settings > Privacy & Security > Accessibility, then restart Max");
+            return;
+        }
+        ++s_block_clients;
+    } else {
+        if (--s_block_clients <= 0) { s_block_clients = 0; tap_stop(); }
+    }
+    x->blocking = want;
+}
+
+static t_max_err multitouch_block_set(t_multitouch *x, void *attr, long ac, t_atom *av)
+{
+    if (ac && av) x->block = atom_getlong(av) != 0;
+    multitouch_update_block(x);
+    return MAX_ERR_NONE;
+}
+
 static void multitouch_int(t_multitouch *x, long n) {
     if (n < 0) n = 0;
     lock_critical lock;
@@ -328,6 +451,11 @@ static void multitouch_int(t_multitouch *x, long n) {
     }
 }
 
+static void multitouch_in1(t_multitouch *x, long n) {
+    multitouch_int(x, n);
+    multitouch_update_block(x);
+}
+
 
 
 //--------------------------------------------------------------------------
@@ -341,9 +469,13 @@ int C74_EXPORT main(void){
     t_class *c;
     
     c = class_new("fingerpinger", (method)multitouch_new, (method)multitouch_free, (long)sizeof(t_multitouch),
-                  0L /* leave NULL!! */, A_DEFSYM, 0);
+                  0L /* leave NULL!! */, A_GIMME, 0);
     
-    class_addmethod(c, (method)multitouch_int,            "int",        A_LONG, 0);
+    class_addmethod(c, (method)multitouch_in1,            "int",        A_LONG, 0);
+
+    CLASS_ATTR_LONG(c, "block", 0, t_multitouch, block);
+    CLASS_ATTR_STYLE_LABEL(c, "block", 0, "onoff", "Block cursor and gestures while touching");
+    CLASS_ATTR_ACCESSORS(c, "block", NULL, multitouch_block_set);
     class_register(CLASS_BOX, c);
     s_multitouch_class = c;
 
@@ -356,7 +488,7 @@ int C74_EXPORT main(void){
 // - Object creation
 //--------------------------------------------------------------------------
 
-void *multitouch_new(t_symbol *s)
+void *multitouch_new(t_symbol *s, long argc, t_atom *argv)
 {
     t_multitouch *x ;
     
@@ -367,6 +499,9 @@ void *multitouch_new(t_symbol *s)
     x->dev = NULL;
     x->evt_qelem = qelem_new(x, (method)multitouch_output);
     x->evts = new FingerQueue;
+    x->block = 0;
+    x->blocking = false;
+    attr_args_process(x, argc, argv);
 
     return x;                                                    // return a reference to the object instance
 }
@@ -379,7 +514,7 @@ void *multitouch_new(t_symbol *s)
 
 static void multitouch_free(t_multitouch *x)
 {
-    multitouch_int(x, 0);                                        // make sure callback is released before deleting the object
+    multitouch_in1(x, 0);                                        // make sure callback is released (and cursor unblocked) before deleting the object
     delete x->evts;
     qelem_free(x->evt_qelem);
 }
