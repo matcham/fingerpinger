@@ -20,7 +20,7 @@ Left outlet, one list per finger: index, frame, angle, major axis, minor axis, x
 
 ## Blocking the cursor
 
-`block 1` (or `@block 1`) keeps the selected trackpad from driving the system pointer while your fingers touch it: no cursor motion, clicks, scrolling or gestures. Other trackpads and mice keep working. Blocking clicks, scrolls and gestures needs Max in System Settings > Privacy & Security > Accessibility (restart Max after allowing it).
+`block 1` (or `@block 1`) keeps the selected trackpad from driving the system pointer: no cursor motion, clicks, scrolling or gestures. Other trackpads and mice keep working. Blocking clicks, scrolls and gestures needs Max in System Settings > Privacy & Security > Accessibility (restart Max after allowing it).
 
 How it works: the device is started in a MultitouchSupport mode (`MTDeviceStart(dev, 0x40000000)`) in which it stops driving the cursor while its contacts still reach fingerpinger. This was found by accident: the original header declared `MTDeviceStart` without its mode argument, so a random value was passed and the cursor sometimes stopped. Clicks, scrolls and gestures from the blocked device are also dropped by an event tap that matches each event's (undocumented) sender ID with the device; this part needs Max in Accessibility. `blockinfo` prints debug information in the Max window.
 
