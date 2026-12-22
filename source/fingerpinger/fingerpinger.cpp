@@ -522,11 +522,12 @@ static void multitouch_update_block(t_multitouch *x)
         if (!tap_start())
             object_warn((t_object*)x, "exclusive: cursor blocked, but clicks, scrolls and gestures may still pass: allow Max in System Settings > Privacy & Security > Accessibility, then restart Max");
     } else {
-        // gives the pointer back if the device is still open (closing it does too)
-        restart_device(x->blocked_dev, 0);
         for (int i = 0; i < MAX_BLOCKED; ++i) {
             if (s_blocked_devs[i].load() == x->blocked_dev) { s_blocked_senders[i] = 0; s_blocked_devs[i] = NULL; break; }
         }
+        // give the pointer back if the device is still open (closing it does too),
+        // unless another instance still wants this trackpad exclusive
+        if (!device_blocked(x->blocked_dev)) restart_device(x->blocked_dev, 0);
         x->blocked_dev = NULL;
         s_fingers_down = 0;
         if (--s_block_clients <= 0) { s_block_clients = 0; tap_stop(); }
@@ -611,7 +612,17 @@ static void multitouch_int(t_multitouch *x, long n) {
             if (n >= cnt) { n = cnt - 1; }
             post( "fingerpinger: opened multitouch device %d (%s)\n", n + 1,
                   device_name((MTDeviceRef)CFArrayGetValueAtIndex(devlist, n))->s_name);
-            multitouch_open_device(x, (MTDeviceRef)CFArrayGetValueAtIndex(devlist,n));
+            // MTDeviceCreateList returns new device objects at each call. Reuse
+            // the one already opened by another instance for the same trackpad:
+            // two clients on one trackpad don't mix, the exclusive mode of one
+            // starves the other.
+            MTDeviceRef dev = (MTDeviceRef)CFArrayGetValueAtIndex(devlist, n);
+            uint64_t id = sender_id_for_device(dev);
+            if (id && instances) {
+                for (InstanceMap::iterator it = instances->begin(); it != instances->end(); ++it)
+                    if (sender_id_for_device(it->first) == id) { dev = it->first; break; }
+            }
+            multitouch_open_device(x, dev);
         }
         CFRelease(devlist);
     }
