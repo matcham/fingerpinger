@@ -3,35 +3,33 @@
   "fileversion": 1,
   "appversion": {
    "major": 9,
-   "minor": 1,
-   "revision": 2,
+   "minor": 2,
+   "revision": 3,
    "architecture": "x64",
    "modernui": 1
   },
   "classnamespace": "box",
   "rect": [
-   134.0,
-   226.0,
-   872.0,
-   653.0
+   103.0,
+   192.0,
+   1018.0,
+   724.0
   ],
+  "integercoordinates": 1,
   "boxes": [
    {
     "box": {
-     "fontname": "Arial",
-     "fontsize": 10.0,
-     "id": "obj-14",
-     "linecount": 2,
+     "id": "obj-5",
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      651.0,
-      96.0,
-      214.0,
-      29.0
+      803.0,
+      690.0,
+      165.0,
+      20.0
      ],
-     "text": "for best results, disable all gestures in:\n    System Settings >> Trackpad"
+     "text": "density: capacitance per area"
     }
    },
    {
@@ -44,8 +42,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      474.0,
-      150.0,
+      305.0,
+      139.0,
       77.0,
       29.0
      ],
@@ -63,8 +61,8 @@
       ""
      ],
      "patching_rect": [
-      436.0,
-      176.0,
+      262.0,
+      160.0,
       41.0,
       22.0
      ],
@@ -84,72 +82,12 @@
       "int"
      ],
      "patching_rect": [
-      436.0,
-      150.0,
+      262.0,
+      134.0,
       36.0,
       22.0
      ],
      "text": "key"
-    }
-   },
-   {
-    "box": {
-     "fontname": "Arial",
-     "fontsize": 10.0,
-     "id": "obj-2",
-     "maxclass": "comment",
-     "numinlets": 1,
-     "numoutlets": 0,
-     "patching_rect": [
-      22.0,
-      84.0,
-      324.0,
-      30.0
-     ],
-     "text": "       Updated 2026 by Joe Steccato joe@joesteccato.com\n"
-    }
-   },
-   {
-    "box": {
-     "fontname": "Arial",
-     "fontsize": 12.0,
-     "id": "obj-6",
-     "maxclass": "number",
-     "numinlets": 1,
-     "numoutlets": 2,
-     "outlettype": [
-      "",
-      "bang"
-     ],
-     "parameter_enable": 0,
-     "patching_rect": [
-      58.0,
-      152.0,
-      50.0,
-      22.0
-     ]
-    }
-   },
-   {
-    "box": {
-     "fontname": "Arial",
-     "fontsize": 12.0,
-     "hidden": 1,
-     "id": "obj-3",
-     "maxclass": "newobj",
-     "numinlets": 1,
-     "numoutlets": 2,
-     "outlettype": [
-      "int",
-      "int"
-     ],
-     "patching_rect": [
-      7.0,
-      176.0,
-      32.5,
-      22.0
-     ],
-     "text": "t i i"
     }
    },
    {
@@ -166,8 +104,8 @@
      ],
      "patching_rect": [
       762.0,
+      159.0,
       135.0,
-      117.0,
       22.0
      ],
      "text": "0 0 0 0 0 0 0 0 0 0 0 0 0"
@@ -182,8 +120,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      773.5,
-      262.0,
+      773.0,
+      286.0,
       73.0,
       20.0
      ],
@@ -199,8 +137,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      749.5,
-      262.0,
+      749.0,
+      286.0,
       19.0,
       20.0
      ],
@@ -216,8 +154,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      695.5,
-      262.0,
+      695.0,
+      286.0,
       19.0,
       20.0
      ],
@@ -233,8 +171,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      641.5,
-      262.0,
+      641.0,
+      286.0,
       19.0,
       20.0
      ],
@@ -251,7 +189,7 @@
      "numoutlets": 0,
      "patching_rect": [
       587.0,
-      262.0,
+      286.0,
       19.0,
       20.0
      ],
@@ -275,7 +213,7 @@
      ],
      "patching_rect": [
       586.0,
-      233.0,
+      264.0,
       236.0,
       22.0
      ],
@@ -298,7 +236,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      481.0,
+      503.0,
       50.0,
       22.0
      ]
@@ -320,7 +258,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      449.0,
+      471.0,
       50.0,
       22.0
      ]
@@ -342,7 +280,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      609.0,
+      627.0,
       50.0,
       22.0
      ]
@@ -363,7 +301,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      577.0,
+      596.0,
       50.0,
       22.0
      ]
@@ -384,7 +322,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      545.0,
+      566.0,
       50.0,
       22.0
      ]
@@ -406,7 +344,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      513.0,
+      535.0,
       50.0,
       22.0
      ]
@@ -428,7 +366,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      417.0,
+      439.0,
       50.0,
       22.0
      ]
@@ -450,7 +388,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      385.0,
+      407.0,
       50.0,
       22.0
      ]
@@ -472,7 +410,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      353.0,
+      376.0,
       50.0,
       22.0
      ]
@@ -494,7 +432,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      321.0,
+      345.0,
       50.0,
       22.0
      ]
@@ -515,7 +453,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      289.0,
+      313.0,
       50.0,
       22.0
      ]
@@ -547,8 +485,8 @@
      ],
      "patching_rect": [
       753.0,
-      232.0,
-      186.0,
+      256.0,
+      211.0,
       22.0
      ],
      "text": "unpack 0 0. 0. 0. 0. 0. 0. 0. 0 0 0. 0. 0."
@@ -570,7 +508,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      481.0,
+      503.0,
       50.0,
       22.0
      ]
@@ -592,7 +530,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      449.0,
+      471.0,
       50.0,
       22.0
      ]
@@ -614,7 +552,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      609.0,
+      627.0,
       50.0,
       22.0
      ]
@@ -635,7 +573,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      577.0,
+      596.0,
       50.0,
       22.0
      ]
@@ -656,7 +594,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      545.0,
+      566.0,
       50.0,
       22.0
      ]
@@ -678,7 +616,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      513.0,
+      535.0,
       50.0,
       22.0
      ]
@@ -700,7 +638,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      417.0,
+      439.0,
       50.0,
       22.0
      ]
@@ -722,7 +660,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      385.0,
+      407.0,
       50.0,
       22.0
      ]
@@ -744,7 +682,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      353.0,
+      376.0,
       50.0,
       22.0
      ]
@@ -766,7 +704,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      321.0,
+      345.0,
       50.0,
       22.0
      ]
@@ -787,7 +725,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      289.0,
+      313.0,
       50.0,
       22.0
      ]
@@ -819,8 +757,8 @@
      ],
      "patching_rect": [
       698.0,
-      208.0,
-      186.0,
+      232.0,
+      211.0,
       22.0
      ],
      "text": "unpack 0 0. 0. 0. 0. 0. 0. 0. 0 0 0. 0. 0."
@@ -842,7 +780,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      481.0,
+      503.0,
       50.0,
       22.0
      ]
@@ -864,7 +802,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      449.0,
+      471.0,
       50.0,
       22.0
      ]
@@ -886,7 +824,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      609.0,
+      627.0,
       50.0,
       22.0
      ]
@@ -907,7 +845,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      577.0,
+      596.0,
       50.0,
       22.0
      ]
@@ -928,7 +866,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      545.0,
+      566.0,
       50.0,
       22.0
      ]
@@ -950,7 +888,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      513.0,
+      535.0,
       50.0,
       22.0
      ]
@@ -972,7 +910,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      417.0,
+      439.0,
       50.0,
       22.0
      ]
@@ -994,7 +932,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      385.0,
+      407.0,
       50.0,
       22.0
      ]
@@ -1016,7 +954,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      353.0,
+      376.0,
       50.0,
       22.0
      ]
@@ -1038,7 +976,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      321.0,
+      345.0,
       50.0,
       22.0
      ]
@@ -1059,7 +997,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      289.0,
+      313.0,
       50.0,
       22.0
      ]
@@ -1091,8 +1029,8 @@
      ],
      "patching_rect": [
       643.0,
-      184.0,
-      186.0,
+      208.0,
+      211.0,
       22.0
      ],
      "text": "unpack 0 0. 0. 0. 0. 0. 0. 0. 0 0 0. 0. 0."
@@ -1114,7 +1052,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      481.0,
+      503.0,
       50.0,
       22.0
      ]
@@ -1136,7 +1074,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      449.0,
+      471.0,
       50.0,
       22.0
      ]
@@ -1152,7 +1090,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      609.400024,
+      627.0,
       65.0,
       20.0
      ],
@@ -1169,7 +1107,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      577.400024,
+      596.0,
       65.0,
       20.0
      ],
@@ -1186,7 +1124,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      545.400024,
+      566.0,
       65.0,
       20.0
      ],
@@ -1203,7 +1141,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      513.400024,
+      535.0,
       65.0,
       20.0
      ],
@@ -1220,7 +1158,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      481.399994,
+      503.0,
       65.0,
       20.0
      ],
@@ -1237,7 +1175,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      449.399994,
+      471.0,
       65.0,
       20.0
      ],
@@ -1254,7 +1192,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      417.399994,
+      439.0,
       65.0,
       20.0
      ],
@@ -1271,7 +1209,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      385.399994,
+      407.0,
       65.0,
       20.0
      ],
@@ -1288,7 +1226,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      353.399994,
+      376.0,
       69.0,
       20.0
      ],
@@ -1305,7 +1243,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      321.399994,
+      346.0,
       53.0,
       20.0
      ],
@@ -1322,7 +1260,7 @@
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      289.0,
+      313.0,
       53.0,
       20.0
      ],
@@ -1345,7 +1283,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      609.0,
+      627.0,
       50.0,
       22.0
      ]
@@ -1366,7 +1304,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      577.0,
+      596.0,
       50.0,
       22.0
      ]
@@ -1387,7 +1325,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      545.0,
+      566.0,
       50.0,
       22.0
      ]
@@ -1409,7 +1347,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      513.0,
+      535.0,
       50.0,
       22.0
      ]
@@ -1431,7 +1369,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      417.0,
+      439.0,
       50.0,
       22.0
      ]
@@ -1453,7 +1391,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      385.0,
+      407.0,
       50.0,
       22.0
      ]
@@ -1475,7 +1413,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      353.0,
+      376.0,
       50.0,
       22.0
      ]
@@ -1497,7 +1435,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      321.0,
+      345.0,
       50.0,
       22.0
      ]
@@ -1518,7 +1456,7 @@
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      289.0,
+      313.0,
       50.0,
       22.0
      ]
@@ -1529,33 +1467,17 @@
      "fontname": "Arial",
      "fontsize": 10.0,
      "id": "obj-26",
+     "linecount": 3,
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      182.0,
-      188.0,
-      137.0,
-      18.0
+      126.0,
+      295.0,
+      256.0,
+      40.0
      ],
-     "text": "Left outlet: List of finger data"
-    }
-   },
-   {
-    "box": {
-     "fontname": "Arial",
-     "fontsize": 10.0,
-     "id": "obj-25",
-     "maxclass": "comment",
-     "numinlets": 1,
-     "numoutlets": 0,
-     "patching_rect": [
-      182.0,
-      174.0,
-      252.0,
-      18.0
-     ],
-     "text": "Right outlet: Bang at start of every new frame received"
+     "text": "Left outlet: List of finger data\nMiddle outlet: Bang at start of every new frame received\nRight outlet: devices list (umenu format)"
     }
    },
    {
@@ -1563,16 +1485,17 @@
      "fontname": "Arial",
      "fontsize": 10.0,
      "id": "obj-24",
+     "linecount": 2,
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      182.0,
-      152.0,
+      126.0,
+      262.0,
       233.0,
-      18.0
+      29.0
      ],
-     "text": "int 0: off, int > 0 selects multitouch device by index"
+     "text": "int 0: off, int > 0 selects multitouch device by index\ngetdevices: returns a list of available devices"
     }
    },
    {
@@ -1584,8 +1507,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      139.0,
-      174.0,
+      79.0,
+      293.0,
       45.0,
       18.0
      ],
@@ -1601,8 +1524,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      139.0,
-      152.0,
+      83.0,
+      262.0,
       45.0,
       18.0
      ],
@@ -1635,8 +1558,8 @@
      ],
      "patching_rect": [
       588.0,
-      160.0,
-      186.0,
+      184.0,
+      211.0,
       22.0
      ],
      "text": "unpack 0 0. 0. 0. 0. 0. 0. 0. 0 0 0. 0. 0."
@@ -1651,9 +1574,9 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      22.0,
-      109.0,
-      324.0,
+      7.0,
+      104.0,
+      170.0,
       18.0
      ],
      "text": "License: GNU GPL 2.0 www.gnu.org"
@@ -1663,34 +1586,18 @@
     "box": {
      "fontname": "Arial",
      "fontsize": 10.0,
-     "id": "obj-7",
-     "maxclass": "comment",
-     "numinlets": 1,
-     "numoutlets": 0,
-     "patching_rect": [
-      22.0,
-      96.0,
-      472.0,
-      18.0
-     ],
-     "text": "Based on code by: https://web.archive.org/web/20150303153449/http://www.steike.com/code/multitouch/"
-    }
-   },
-   {
-    "box": {
-     "fontname": "Arial",
-     "fontsize": 10.0,
      "id": "obj-71",
+     "linecount": 4,
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      22.0,
-      72.0,
-      324.0,
-      18.0
+      7.0,
+      57.0,
+      584.0,
+      51.0
      ],
-     "text": "2009 by [ a n y m a | research ] Michael & Max Egger"
+     "text": "2009 by [ a n y m a | research ] Michael & Max Egger https://www.anyma.ch/2009/research/multitouch-external-for-maxmsp/\nUpdated 2026 by Joe Steccato joe@joesteccato.com https://github.com/jpsteccato/fingerpinger\nFork with cursor blocking, device menu, pressure and density (C) 2026 Mathieu Chamagne (github.com/matcham/fingerpinger)\nBased on code by: https://web.archive.org/web/20150303153449/http://www.steike.com/code/multitouch/"
     }
    },
    {
@@ -1702,8 +1609,8 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      22.0,
-      17.0,
+      7.0,
+      2.0,
       203.0,
       33.0
      ],
@@ -1725,36 +1632,12 @@
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      22.0,
-      50.0,
+      7.0,
+      35.0,
       590.0,
       22.0
      ],
      "text": "Get multitouch data from the MacBook trackpad / Magic Mouse / Magic Trackpad"
-    }
-   },
-   {
-    "box": {
-     "angle": 0.0,
-     "bgcolor": [
-      0.501961,
-      0.717647,
-      0.764706,
-      1.0
-     ],
-     "id": "obj-94",
-     "maxclass": "panel",
-     "mode": 0,
-     "numinlets": 1,
-     "numoutlets": 0,
-     "patching_rect": [
-      17.0,
-      13.0,
-      848.0,
-      114.0
-     ],
-     "proportion": 0.39,
-     "rounded": 0
     }
    },
    {
@@ -1764,7 +1647,7 @@
      "hidden": 1,
      "id": "obj-10",
      "maxclass": "newobj",
-     "numinlets": 3,
+     "numinlets": 2,
      "numoutlets": 1,
      "outlettype": [
       ""
@@ -1773,18 +1656,19 @@
       "fileversion": 1,
       "appversion": {
        "major": 9,
-       "minor": 1,
-       "revision": 2,
+       "minor": 2,
+       "revision": 3,
        "architecture": "x64",
        "modernui": 1
       },
       "classnamespace": "box",
       "rect": [
-       356.0,
-       74.0,
+       134.0,
+       167.0,
        1176.0,
        707.0
       ],
+      "integercoordinates": 1,
       "boxes": [
        {
         "box": {
@@ -1802,7 +1686,7 @@
           762.0,
           538.0,
           40.0,
-          20.0
+          22.0
          ],
          "text": "zl reg"
         }
@@ -1822,7 +1706,7 @@
           749.0,
           492.0,
           56.0,
-          20.0
+          22.0
          ],
          "text": "pack 0 0"
         }
@@ -1844,7 +1728,7 @@
           624.0,
           502.0,
           46.0,
-          20.0
+          22.0
          ],
          "text": "t b b b"
         }
@@ -1864,7 +1748,7 @@
           714.0,
           590.0,
           99.0,
-          20.0
+          22.0
          ],
          "text": "pack moveto 0 0"
         }
@@ -1884,7 +1768,7 @@
           1040.0,
           436.0,
           60.0,
-          20.0
+          22.0
          ],
          "text": "loadbang"
         }
@@ -1904,7 +1788,7 @@
           816.0,
           591.0,
           163.0,
-          18.0
+          22.0
          ],
          "text": "frgb 100 10 255, pensize 1 1"
         }
@@ -1924,7 +1808,7 @@
           625.0,
           590.0,
           88.0,
-          20.0
+          22.0
          ],
          "text": "pack lineto 0 0"
         }
@@ -1944,7 +1828,7 @@
           1040.0,
           459.0,
           117.0,
-          18.0
+          22.0
          ],
          "text": "brgb 20 20 20, clear"
         }
@@ -1964,7 +1848,7 @@
           199.0,
           335.0,
           33.0,
-          20.0
+          22.0
          ],
          "text": "* -1."
         }
@@ -1984,7 +1868,7 @@
           164.0,
           375.0,
           39.0,
-          20.0
+          22.0
          ],
          "text": "* -20."
         }
@@ -2004,7 +1888,7 @@
           125.0,
           330.0,
           35.0,
-          20.0
+          22.0
          ],
          "text": "* 20."
         }
@@ -2024,7 +1908,7 @@
           104.0,
           404.0,
           78.0,
-          20.0
+          22.0
          ],
          "text": "pack line 0 0"
         }
@@ -2044,7 +1928,7 @@
           178.0,
           276.0,
           26.0,
-          20.0
+          22.0
          ],
          "text": "sin"
         }
@@ -2064,7 +1948,7 @@
           128.0,
           280.0,
           29.0,
-          20.0
+          22.0
          ],
          "text": "cos"
         }
@@ -2086,7 +1970,7 @@
           225.0,
           269.0,
           46.0,
-          20.0
+          22.0
          ],
          "text": "t b b b"
         }
@@ -2106,7 +1990,7 @@
           341.0,
           337.0,
           129.0,
-          18.0
+          22.0
          ],
          "text": "frgb 0 0 0, pensize 3 3"
         }
@@ -2126,7 +2010,7 @@
           231.0,
           342.0,
           99.0,
-          20.0
+          22.0
          ],
          "text": "pack moveto 0 0"
         }
@@ -2146,29 +2030,9 @@
           577.0,
           161.0,
           32.5,
-          20.0
+          22.0
          ],
          "text": "!- 1."
-        }
-       },
-       {
-        "box": {
-         "fontname": "Arial",
-         "fontsize": 12.0,
-         "id": "obj-30",
-         "maxclass": "newobj",
-         "numinlets": 2,
-         "numoutlets": 1,
-         "outlettype": [
-          ""
-         ],
-         "patching_rect": [
-          230.0,
-          100.0,
-          34.0,
-          20.0
-         ],
-         "text": "gate"
         }
        },
        {
@@ -2186,7 +2050,7 @@
           863.0,
           165.0,
           92.0,
-          20.0
+          22.0
          ],
          "text": "scale 0. 2. 2 30"
         }
@@ -2207,7 +2071,7 @@
           229.0,
           164.0,
           34.0,
-          20.0
+          22.0
          ],
          "text": "t b b"
         }
@@ -2227,7 +2091,7 @@
           491.0,
           391.0,
           137.0,
-          20.0
+          22.0
          ],
          "text": "pack paintoval 0 0 0 0 0"
         }
@@ -2247,7 +2111,7 @@
           548.0,
           344.0,
           32.5,
-          20.0
+          22.0
          ],
          "text": "- 0."
         }
@@ -2267,7 +2131,7 @@
           517.0,
           346.0,
           32.5,
-          20.0
+          22.0
          ],
          "text": "- 0."
         }
@@ -2287,7 +2151,7 @@
           590.0,
           345.0,
           32.5,
-          20.0
+          22.0
          ],
          "text": "+ 0."
         }
@@ -2307,7 +2171,7 @@
           634.0,
           345.0,
           32.5,
-          20.0
+          22.0
          ],
          "text": "+ 0."
         }
@@ -2327,7 +2191,7 @@
           577.0,
           186.0,
           42.0,
-          20.0
+          22.0
          ],
          "text": "* 360."
         }
@@ -2347,7 +2211,7 @@
           518.0,
           187.0,
           42.0,
-          20.0
+          22.0
          ],
          "text": "* 480."
         }
@@ -2367,7 +2231,7 @@
           992.0,
           264.0,
           37.0,
-          18.0
+          22.0
          ],
          "text": "clear"
         }
@@ -2399,7 +2263,7 @@
           231.0,
           128.0,
           708.0,
-          20.0
+          22.0
          ],
          "text": "unpack 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0."
         }
@@ -2408,7 +2272,7 @@
         "box": {
          "comment": "",
          "id": "obj-5",
-         "index": 3,
+         "index": 2,
          "maxclass": "inlet",
          "numinlets": 0,
          "numoutlets": 1,
@@ -2416,27 +2280,8 @@
           "list"
          ],
          "patching_rect": [
-          998.0,
-          67.0,
-          25.0,
-          25.0
-         ]
-        }
-       },
-       {
-        "box": {
-         "comment": "",
-         "id": "obj-9",
-         "index": 1,
-         "maxclass": "inlet",
-         "numinlets": 0,
-         "numoutlets": 1,
-         "outlettype": [
-          "int"
-         ],
-         "patching_rect": [
-          82.0,
-          49.0,
+          992.0,
+          85.0,
           25.0,
           25.0
          ]
@@ -2446,7 +2291,7 @@
         "box": {
          "comment": "",
          "id": "obj-10",
-         "index": 2,
+         "index": 1,
          "maxclass": "inlet",
          "numinlets": 0,
          "numoutlets": 1,
@@ -2454,8 +2299,8 @@
           "bang"
          ],
          "patching_rect": [
-          266.0,
-          40.0,
+          231.0,
+          85.0,
           25.0,
           25.0
          ]
@@ -2482,8 +2327,8 @@
        {
         "patchline": {
          "destination": [
-          "obj-30",
-          1
+          "obj-6",
+          0
          ],
          "source": [
           "obj-10",
@@ -3117,18 +2962,6 @@
        {
         "patchline": {
          "destination": [
-          "obj-6",
-          0
-         ],
-         "source": [
-          "obj-30",
-          0
-         ]
-        }
-       },
-       {
-        "patchline": {
-         "destination": [
           "obj-12",
           0
          ],
@@ -3445,24 +3278,12 @@
           0
          ]
         }
-       },
-       {
-        "patchline": {
-         "destination": [
-          "obj-30",
-          0
-         ],
-         "source": [
-          "obj-9",
-          0
-         ]
-        }
        }
       ]
      },
      "patching_rect": [
       7.0,
-      240.0,
+      264.0,
       59.5,
       22.0
      ],
@@ -3482,28 +3303,10 @@
       ""
      ],
      "patching_rect": [
-      28.0,
-      271.0,
+      7.0,
+      341.0,
       480.0,
       360.0
-     ]
-    }
-   },
-   {
-    "box": {
-     "id": "obj-5",
-     "maxclass": "toggle",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      "int"
-     ],
-     "parameter_enable": 0,
-     "patching_rect": [
-      33.0,
-      152.0,
-      20.0,
-      20.0
      ]
     }
    },
@@ -3517,14 +3320,14 @@
      "numinlets": 1,
      "numoutlets": 3,
      "outlettype": [
-      "",
-      "",
+      "bang",
+      "list",
       ""
      ],
      "patching_rect": [
-      28.0,
-      199.0,
-      84.0,
+      7.0,
+      224.0,
+      96.0,
       24.0
      ],
      "text": "fingerpinger"
@@ -3541,8 +3344,8 @@
      ],
      "parameter_enable": 0,
      "patching_rect": [
-      330.0,
-      152.0,
+      262.0,
+      187.0,
       20.0,
       20.0
      ]
@@ -3550,76 +3353,66 @@
    },
    {
     "box": {
-     "id": "obj-201",
-     "maxclass": "message",
-     "numinlets": 2,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "text": "block $1",
-     "patching_rect": [
-      330.0,
-      199.0,
-      58.0,
-      22.0
-     ]
-    }
-   },
-   {
-    "box": {
      "id": "obj-202",
+     "linecount": 8,
      "maxclass": "comment",
      "numinlets": 1,
      "numoutlets": 0,
-     "text": "block 1: this trackpad no longer moves the cursor, clicks, scrolls or zooms. Other trackpads and mice keep working. Clicks/gestures need Max in Accessibility. Also as @block 1. blockinfo: debug info.",
      "patching_rect": [
-      355.0,
-      138.0,
-      225.0,
-      60.0
-     ]
+      366.0,
+      172.0,
+      216.0,
+      112.0
+     ],
+     "text": "exclusive 1: the system ignores this trackpad (no cursor, clicks, scrolling or gestures) while fingerpinger still receives its touches. Other trackpads and mice keep working, and several fingerpinger objects can share the trackpad. Blocking clicks/gestures needs Max in System Settings > Privacy & Security > Accessibility."
     }
    },
    {
     "box": {
      "id": "obj-210",
      "maxclass": "newobj",
-     "text": "loadbang",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
       "bang"
      ],
      "patching_rect": [
-      120.0,
-      208.0,
+      21.0,
+      158.0,
       58.0,
       22.0
-     ]
+     ],
+     "text": "loadbang"
     }
    },
    {
     "box": {
      "id": "obj-211",
      "maxclass": "message",
-     "text": "getdevices",
      "numinlets": 2,
      "numoutlets": 1,
      "outlettype": [
       ""
      ],
      "patching_rect": [
-      120.0,
-      236.0,
+      21.0,
+      186.0,
       68.0,
       22.0
-     ]
+     ],
+     "text": "getdevices"
     }
    },
    {
     "box": {
      "id": "obj-212",
+     "items": [
+      "off",
+      ",",
+      "Apple Internal Keyboard / Trackpad",
+      ",",
+      "MatCham\u2019s Trackpad"
+     ],
      "maxclass": "umenu",
      "numinlets": 1,
      "numoutlets": 3,
@@ -3629,13 +3422,10 @@
       ""
      ],
      "parameter_enable": 0,
-     "items": [
-      "off"
-     ],
      "patching_rect": [
-      196.0,
-      236.0,
-      190.0,
+      7.0,
+      129.0,
+      165.0,
       22.0
      ]
     }
@@ -3643,32 +3433,34 @@
    {
     "box": {
      "id": "obj-213",
+     "linecount": 2,
      "maxclass": "comment",
-     "text": "getdevices fills a umenu from the right outlet (item 0 = off). Also: device <name>",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      392.0,
-      230.0,
-      170.0,
+      91.0,
+      181.0,
+      150.0,
       33.0
-     ]
+     ],
+     "text": "fills a umenu from the right outlet (item 0 = off)."
     }
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-300",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      641.0,
+      658.0,
       50.0,
       22.0
      ]
@@ -3676,18 +3468,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-301",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       586.0,
-      673.0,
+      689.0,
       50.0,
       22.0
      ]
@@ -3695,18 +3488,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-302",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      641.0,
+      658.0,
       50.0,
       22.0
      ]
@@ -3714,18 +3508,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-303",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       641.0,
-      673.0,
+      689.0,
       50.0,
       22.0
      ]
@@ -3733,18 +3528,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-304",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      641.0,
+      658.0,
       50.0,
       22.0
      ]
@@ -3752,18 +3548,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-305",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       696.0,
-      673.0,
+      689.0,
       50.0,
       22.0
      ]
@@ -3771,18 +3568,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-306",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      641.0,
+      658.0,
       50.0,
       22.0
      ]
@@ -3790,18 +3588,19 @@
    },
    {
     "box": {
+     "format": 6,
      "id": "obj-307",
      "maxclass": "flonum",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      ""
+      "bang"
      ],
      "parameter_enable": 0,
      "patching_rect": [
       751.0,
-      673.0,
+      689.0,
       50.0,
       22.0
      ]
@@ -3811,45 +3610,67 @@
     "box": {
      "id": "obj-350",
      "maxclass": "comment",
-     "text": "pressure",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      641.4,
+      658.0,
       65.0,
       20.0
-     ]
+     ],
+     "text": "pressure"
     }
    },
    {
     "box": {
      "id": "obj-351",
      "maxclass": "comment",
-     "text": "density",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
       522.0,
-      673.4,
+      689.0,
       65.0,
       20.0
-     ]
+     ],
+     "text": "density"
     }
    },
    {
     "box": {
      "id": "obj-352",
+     "linecount": 2,
      "maxclass": "comment",
-     "text": "pressure: Force Touch trackpads only (about 10 light to 1000 very hard), 0 elsewhere",
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
-      586.0,
-      700.0,
-      270.0,
+      803.0,
+      653.0,
+      214.0,
       33.0
-     ]
+     ],
+     "text": "pressure: Force Touch trackpads only, 0 elsewhere"
+    }
+   },
+   {
+    "box": {
+     "attr": "exclusive",
+     "displaymode": 8,
+     "id": "obj-7",
+     "maxclass": "attrui",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "parameter_enable": 0,
+     "patching_rect": [
+      262.0,
+      212.0,
+      100.0,
+      22.0
+     ],
+     "text_width": 70.0
     }
    }
   ],
@@ -3858,14 +3679,14 @@
     "patchline": {
      "destination": [
       "obj-10",
-      2
+      1
      ],
      "hidden": 1,
      "midpoints": [
-      102.5,
-      235.0,
+      55.0,
+      259.0,
       57.0,
-      235.0
+      259.0
      ],
      "order": 1,
      "source": [
@@ -3878,7 +3699,7 @@
     "patchline": {
      "destination": [
       "obj-10",
-      1
+      0
      ],
      "hidden": 1,
      "order": 1,
@@ -3895,10 +3716,10 @@
       0
      ],
      "midpoints": [
-      37.5,
-      227.0,
+      16.5,
+      256.640625,
       595.5,
-      227.0
+      256.640625
      ],
      "order": 0,
      "source": [
@@ -3915,27 +3736,40 @@
      ],
      "hidden": 1,
      "midpoints": [
-      102.5,
-      223.0,
-      553.0,
-      223.0,
-      553.0,
-      131.0,
+      55.0,
+      256.3125,
+      579.5078125,
+      256.3125,
+      579.5078125,
+      155.0,
       678.0,
-      131.0,
+      155.0,
       678.0,
-      131.0,
+      155.0,
       759.0,
-      131.0,
+      155.0,
       759.0,
-      131.0,
+      155.0,
       771.5,
-      131.0
+      155.0
      ],
      "order": 0,
      "source": [
       "obj-1",
       1
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-212",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-1",
+      2
      ]
     }
    },
@@ -3948,9 +3782,9 @@
      "hidden": 1,
      "midpoints": [
       16.5,
-      268.0,
-      37.5,
-      268.0
+      292.0,
+      16.5,
+      292.0
      ],
      "source": [
       "obj-10",
@@ -4033,6 +3867,32 @@
      "source": [
       "obj-106",
       0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-304",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-106",
+      11
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-305",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-106",
+      12
      ]
     }
    },
@@ -4247,6 +4107,32 @@
    {
     "patchline": {
      "destination": [
+      "obj-306",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-118",
+      11
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-307",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-118",
+      12
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
       "obj-106",
       0
      ],
@@ -4362,6 +4248,32 @@
      "source": [
       "obj-16",
       0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-300",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-16",
+      11
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-301",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-16",
+      12
      ]
     }
    },
@@ -4498,25 +4410,53 @@
    {
     "patchline": {
      "destination": [
-      "obj-1",
+      "obj-7",
       0
      ],
-     "hidden": 1,
      "source": [
-      "obj-3",
-      1
+      "obj-200",
+      0
      ]
     }
    },
    {
     "patchline": {
      "destination": [
-      "obj-10",
+      "obj-211",
       0
      ],
-     "hidden": 1,
      "source": [
-      "obj-3",
+      "obj-210",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-1",
+      0
+     ],
+     "midpoints": [
+      30.5,
+      216.0,
+      16.5,
+      216.0
+     ],
+     "source": [
+      "obj-211",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-1",
+      0
+     ],
+     "source": [
+      "obj-212",
       0
      ]
     }
@@ -4536,12 +4476,21 @@
    {
     "patchline": {
      "destination": [
-      "obj-3",
+      "obj-1",
       0
      ],
-     "hidden": 1,
+     "midpoints": [
+      271.5,
+      246.7734375,
+      206.875,
+      246.7734375,
+      206.875,
+      215.9375,
+      16.5,
+      215.9375
+     ],
      "source": [
-      "obj-5",
+      "obj-7",
       0
      ]
     }
@@ -4549,26 +4498,39 @@
    {
     "patchline": {
      "destination": [
-      "obj-3",
-      0
-     ],
-     "hidden": 1,
-     "source": [
-      "obj-6",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "destination": [
-      "obj-5",
+      "obj-200",
       0
      ],
      "hidden": 1,
      "source": [
       "obj-9",
       0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-302",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-93",
+      11
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "destination": [
+      "obj-303",
+      0
+     ],
+     "hidden": 1,
+     "source": [
+      "obj-93",
+      12
      ]
     }
    },
@@ -4714,182 +4676,8 @@
       0
      ]
     }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-200",
-      0
-     ],
-     "destination": [
-      "obj-201",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-201",
-      0
-     ],
-     "destination": [
-      "obj-1",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-210",
-      0
-     ],
-     "destination": [
-      "obj-211",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-211",
-      0
-     ],
-     "destination": [
-      "obj-1",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-1",
-      2
-     ],
-     "destination": [
-      "obj-212",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-212",
-      0
-     ],
-     "destination": [
-      "obj-3",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-16",
-      11
-     ],
-     "destination": [
-      "obj-300",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-16",
-      12
-     ],
-     "destination": [
-      "obj-301",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-93",
-      11
-     ],
-     "destination": [
-      "obj-302",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-93",
-      12
-     ],
-     "destination": [
-      "obj-303",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-106",
-      11
-     ],
-     "destination": [
-      "obj-304",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-106",
-      12
-     ],
-     "destination": [
-      "obj-305",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-118",
-      11
-     ],
-     "destination": [
-      "obj-306",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-118",
-      12
-     ],
-     "destination": [
-      "obj-307",
-      0
-     ]
-    }
    }
   ],
-  "autosave": 0,
-  "bgcolor": [
-   0.92549,
-   0.92549,
-   0.92549,
-   1.0
-  ]
+  "autosave": 0
  }
 }

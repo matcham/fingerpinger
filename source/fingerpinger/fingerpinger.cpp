@@ -109,7 +109,7 @@ typedef struct _multitouch                // defines our object's internal varia
     void            *evt_qelem;            // qelem to trigger output of finger events
     MTDeviceRef     dev;                // reference to the multitouch device
     FingerQueue        *evts;                // queue of finger frames we still have to report
-    long            block;                // @block: hide trackpad input from the system while touching
+    long            block;                // @exclusive (alias @block): the system ignores this trackpad
     bool            blocking;             // this instance counts in s_block_clients
     MTDeviceRef     blocked_dev;          // device registered in s_blocked_devs
     
@@ -151,7 +151,7 @@ static void multitouch_close_device(t_multitouch* x, MTDeviceRef dev);
 
 
 // ==============================================================================
-// @block: keep the selected trackpad from driving the system pointer.
+// @exclusive (alias @block): the system ignores the selected trackpad (no cursor, clicks, scroll, gestures).
 //
 // 1. The device is started with MTDeviceStart(dev, MT_MODE_NO_POINTER): the
 //    trackpad then stops moving the cursor while its contacts still reach us.
@@ -194,7 +194,7 @@ extern "C" io_service_t MTDeviceGetService(MTDeviceRef);
 static uint64_t sender_id_for_device(MTDeviceRef dev)
 {
     // the sender is the AppleMultitouchDevice service itself (checked with
-    // blockinfo on a MacBook Pro + Magic Trackpad 1)
+    // event logging on a MacBook Pro + Magic Trackpad 1)
     io_service_t svc = MTDeviceGetService(dev);
     if (!svc) return 0;
     uint64_t id = 0;
@@ -206,17 +206,6 @@ static bool device_blocked(MTDeviceRef dev)
 {
     for (int i = 0; i < MAX_BLOCKED; ++i) if (s_blocked_devs[i].load() == dev) return true;
     return false;
-}
-
-// distinct senders recently seen by the tap, for the "blockinfo" message
-static std::atomic<uint64_t> s_seen_senders[MAX_BLOCKED];
-static void note_sender(uint64_t sender)
-{
-    for (int i = 0; i < MAX_BLOCKED; ++i) {
-        uint64_t v = s_seen_senders[i].load();
-        if (v == sender) return;
-        if (v == 0) { s_seen_senders[i] = sender; return; }
-    }
 }
 
 static int sender_blocked(uint64_t sender)   // 1 blocked, 0 not, -1 unknown sender
@@ -232,8 +221,6 @@ static bool touch_active()
     return (CFAbsoluteTimeGetCurrent() - s_last_touch.load()) < BLOCK_LINGER;
 }
 
-static std::atomic<long> s_moves_blocked(0), s_moves_passed(0), s_moves_nosender(0);   // for blockinfo
-
 static bool is_move(CGEventType type)
 {
     return type == kCGEventMouseMoved || type == kCGEventLeftMouseDragged
@@ -248,11 +235,7 @@ static CGEventRef tap_callback(CGEventTapProxy proxy, CGEventType type, CGEventR
     }
     if (s_block_clients.load() <= 0) return event;
     uint64_t sender = (uint64_t)CGEventGetIntegerValueField(event, kSenderIDField);
-    note_sender(sender);
     int blocked = sender_blocked(sender);
-    if (is_move(type)) {
-        if (blocked < 0) ++s_moves_nosender; else if (blocked) ++s_moves_blocked; else ++s_moves_passed;
-    }
     if (blocked < 0) {
         // event without a sender: fall back on timing
         blocked = touch_active() ? 1 : 0;
@@ -537,7 +520,7 @@ static void multitouch_update_block(t_multitouch *x)
         }
         ++s_block_clients;
         if (!tap_start())
-            object_warn((t_object*)x, "block: cursor blocked, but clicks, scrolls and gestures may still pass: allow Max in System Settings > Privacy & Security > Accessibility, then restart Max");
+            object_warn((t_object*)x, "exclusive: cursor blocked, but clicks, scrolls and gestures may still pass: allow Max in System Settings > Privacy & Security > Accessibility, then restart Max");
     } else {
         // gives the pointer back if the device is still open (closing it does too)
         restart_device(x->blocked_dev, 0);
@@ -615,18 +598,6 @@ static void multitouch_device(t_multitouch *x, t_symbol *s, long argc, t_atom *a
     else object_error((t_object*)x, "no multitouch device named \"%s\"", want);
 }
 
-static void multitouch_blockinfo(t_multitouch *x)
-{
-    for (int i = 0; i < MAX_BLOCKED; ++i)
-        if (s_blocked_devs[i].load())
-            object_post((t_object*)x, "blocked device sender: 0x%llx", (unsigned long long)s_blocked_senders[i].load());
-    for (int i = 0; i < MAX_BLOCKED; ++i)
-        if (uint64_t v = s_seen_senders[i].load())
-            object_post((t_object*)x, "sender seen by the tap: 0x%llx", (unsigned long long)v);
-    object_post((t_object*)x, "moves: %ld blocked, %ld passed, %ld without sender",
-                s_moves_blocked.load(), s_moves_passed.load(), s_moves_nosender.load());
-}
-
 static void multitouch_int(t_multitouch *x, long n) {
     if (n < 0) n = 0;
     lock_critical lock;
@@ -668,12 +639,15 @@ int C74_EXPORT main(void){
     
     class_addmethod(c, (method)multitouch_in1,            "int",        A_LONG, 0);
 
-    class_addmethod(c, (method)multitouch_blockinfo,      "blockinfo",  0);
     class_addmethod(c, (method)multitouch_getdevices,     "getdevices", 0);
     class_addmethod(c, (method)multitouch_device,         "device",     A_GIMME, 0);
+    CLASS_ATTR_LONG(c, "exclusive", 0, t_multitouch, block);
+    CLASS_ATTR_STYLE_LABEL(c, "exclusive", 0, "onoff", "Exclusive: the system ignores this trackpad");
+    CLASS_ATTR_ACCESSORS(c, "exclusive", NULL, multitouch_block_set);
+    // old name, kept so existing patches still work
     CLASS_ATTR_LONG(c, "block", 0, t_multitouch, block);
-    CLASS_ATTR_LABEL(c, "block", 0, "Block this trackpad for the system while touching");
     CLASS_ATTR_ACCESSORS(c, "block", NULL, multitouch_block_set);
+    CLASS_ATTR_INVISIBLE(c, "block", 0);
     class_register(CLASS_BOX, c);
     s_multitouch_class = c;
 
