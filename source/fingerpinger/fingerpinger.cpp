@@ -3,7 +3,7 @@
 //
 //    tracking fingers on a macbook trackpad
 //
-//    Authors:    Michael & Max Egger, updated by Joe Steccato 2026
+//    Authors:    Michael & Max Egger, updated by Joe Steccato 2026 & Mathieu Chamagne 2027
 //    Copyright:    2009 [ a n y m a ]
 //    Website:    www.anyma.ch
 //
@@ -663,7 +663,7 @@ int C74_EXPORT main(void){
     s_multitouch_class = c;
 
     // post any important info to the max window when our object is loaded
-    post("fingerpinger version 20260116 - (cc) 2017 [ a n y m a ], modified 2026 joe steccato",0);
+    post("fingerpinger version 20270101 - (cc) 2017 [ a n y m a ], modified 2026 joe steccato, modified 2027 Mathieu Chamagne",0);
     return 1;
 }
 
