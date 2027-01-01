@@ -4,3 +4,6 @@ build-win/
 build/
 package/
 fingerpinger.zip
+*.swp
+*.DS_Store
+Backup
