@@ -9,7 +9,7 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 103.0, 192.0, 1025.0, 721.0 ],
+        "rect": [ 100.0, 100.0, 1025.0, 721.0 ],
         "integercoordinates": 1,
         "boxes": [
             {
@@ -996,7 +996,7 @@
                     "numinlets": 1,
                     "numoutlets": 0,
                     "patching_rect": [ 7.0, 57.0, 584.0, 62.0 ],
-                    "text": "2009 by [ a n y m a | research ] Michael & Max Egger https://www.anyma.ch/2009/research/multitouch-external-for-maxmsp/\nBased on code by: https://web.archive.org/web/20150303153449/http://www.steike.com/code/multitouch/\nUpdated 2026 by Joe Steccato joe@joesteccato.com https://github.com/jpsteccato/fingerpinger\nFork with cursor blocking, device menu, pressure and density (C) 2026 Mathieu Chamagne (github.com/matcham/fingerpinger)\nLicense: GNU GPL 2.0 www.gnu.org"
+                    "text": "2009 by [ a n y m a | research ] Michael & Max Egger https://www.anyma.ch/2009/research/multitouch-external-for-maxmsp/\nBased on code by: https://web.archive.org/web/20150303153449/http://www.steike.com/code/multitouch/\nUpdated 2026 by Joe Steccato joe@joesteccato.com https://github.com/jpsteccato/fingerpinger\nFork with cursor blocking, device menu, pressure and density (C) 2027 Mathieu Chamagne (github.com/matcham/fingerpinger)\nLicense: GNU GPL 2.0 www.gnu.org"
                 }
             },
             {
@@ -1940,7 +1940,7 @@
             {
                 "box": {
                     "id": "obj-212",
-                    "items": [ "off", ",", "Apple Internal Keyboard / Trackpad" ],
+                    "items": [ "off", ",", "Apple Internal Keyboard / Trackpad", ",", "MatCham’s Trackpad" ],
                     "maxclass": "umenu",
                     "numinlets": 1,
                     "numoutlets": 3,
