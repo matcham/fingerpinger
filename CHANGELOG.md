@@ -1,3 +1,6 @@
+Changes (2027-01-01):
+- Fixed `device <name>` when the name contains a number: `device Magic Trackpad 2` without quotes ignored the 2 and could open another trackpad.
+
 Changes (2026-12-21):
 - `block` renamed `exclusive` (`exclusive 1` or `@exclusive 1`); `block` still works as a hidden alias.
 - Several fingerpinger objects on the same trackpad now share one device connection, so `exclusive` on one of them no longer cuts the others off; the trackpad stays exclusive while at least one of them asks for it.

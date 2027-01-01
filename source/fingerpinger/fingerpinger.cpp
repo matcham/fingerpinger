@@ -11,7 +11,7 @@
 //
 //    License:    GNU GPL 2.0 www.gnu.org
 //
-//    Version:    2026-01-16
+//    Version:    2027-01-01
 // ==============================================================================
 
 
@@ -587,7 +587,14 @@ static void multitouch_device(t_multitouch *x, t_symbol *s, long argc, t_atom *a
     char want[256] = "";
     for (long i = 0; i < argc; ++i) {          // a name typed with spaces arrives as several atoms
         if (i) strncat(want, " ", sizeof(want) - strlen(want) - 1);
-        strncat(want, atom_getsym(argv + i)->s_name, sizeof(want) - strlen(want) - 1);
+        // "Magic Trackpad 2": Max sends the 2 as a number, not as a symbol
+        char word[256];
+        switch (atom_gettype(argv + i)) {
+            case A_LONG:  snprintf(word, sizeof(word), "%lld", (long long)atom_getlong(argv + i)); break;
+            case A_FLOAT: snprintf(word, sizeof(word), "%g", (double)atom_getfloat(argv + i)); break;
+            default:      snprintf(word, sizeof(word), "%s", atom_getsym(argv + i)->s_name); break;
+        }
+        strncat(want, word, sizeof(want) - strlen(want) - 1);
     }
     CFArrayRef devlist = MTDeviceCreateList();
     CFIndex cnt = CFArrayGetCount(devlist);

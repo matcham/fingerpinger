@@ -3,7 +3,7 @@
 a max external for tracking fingers on a macbook trackpad   
 Copyright (C) 2009 [ a n y m a ] Michael & Max Egger     
 Updated Copyright (C) 2026 Joe Steccato [ joe@joesteccato.com ]    
-Fork with exclusive mode, device menu, pressure and density (C) 2026 Mathieu Chamagne ([github.com/matcham/fingerpinger](https://github.com/matcham/fingerpinger))    
+Fork with exclusive mode, device menu, pressure and density (C) 2027 Mathieu Chamagne ([github.com/matcham/fingerpinger](https://github.com/matcham/fingerpinger))    
 Code based on https://web.archive.org/web/20150303153449/http://www.steike.com/code/multitouch/   
 
 Notes:    
@@ -35,6 +35,16 @@ How it works: the device is started in a MultitouchSupport mode (`MTDeviceStart(
 2. Unzip it and move the `fingerpinger` folder into:
     - macOS: `~/Documents/Max 9/Packages`
 3. Restart Max.
+
+### macOS security warning (external not notarized)
+
+The external is not notarized by Apple (this requires a paid Apple Developer account), so macOS may block it after a download. If you trust the source, run this in Terminal once the package is in place, then restart Max:
+
+```bash
+xattr -dr com.apple.quarantine ~/Documents/Max\ 9/Packages/fingerpinger
+```
+
+Adapt the path if the package is elsewhere. Alternatively, after macOS has blocked the external, System Settings > Privacy & Security may offer an "Open Anyway" button. If you build the external yourself, this step is not needed.
 
 ---
 
